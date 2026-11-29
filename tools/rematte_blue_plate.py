@@ -79,8 +79,9 @@ MIN_THRESHOLD = 6
 
 
 def write(path, value, compact=False):
-    path.write_text(json.dumps(value, indent=None if compact else 2,
-                               separators=(",", ":") if compact else None) + "\n", encoding="utf-8", newline="\n")
+    import content_json
+    text = content_json.dumps(value) if compact else json.dumps(value, indent=2) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def sha(data):

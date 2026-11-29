@@ -42,6 +42,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import content_json  # noqa: E402
 from integrate_fluid_creature_animation import old_pose  # noqa: E402
 from pack_overworld_creature_idle import extract  # noqa: E402
 
@@ -60,8 +61,8 @@ def read(path):
 
 
 def write(path, value, compact=False):
-    text = json.dumps(value, indent=None if compact else 2, separators=(",", ":") if compact else None)
-    Path(path).write_text(text + "\n", encoding="utf-8", newline="\n")
+    text = content_json.dumps(value) if compact else json.dumps(value, indent=2) + "\n"
+    Path(path).write_text(text, encoding="utf-8", newline="\n")
 
 
 def sha256(path):

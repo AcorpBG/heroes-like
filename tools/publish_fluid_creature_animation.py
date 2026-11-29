@@ -12,14 +12,15 @@ import json
 import shutil
 from pathlib import Path
 
+import content_json
 from integrate_fluid_creature_animation import ROOT, pack_unit, read, uri
 from pack_overworld_creature_idle import extract, write_strip
 
 
 def write(path, value, compact=False):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=None if compact else 2,
-                               separators=(',', ':') if compact else None) + '\n', encoding='utf-8', newline='\n')
+    text = content_json.dumps(value) if compact else json.dumps(value, indent=2) + '\n'
+    path.write_text(text, encoding='utf-8', newline='\n')
 
 
 def select_clips(entry, names):

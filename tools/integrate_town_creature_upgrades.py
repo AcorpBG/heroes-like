@@ -15,6 +15,7 @@ from pathlib import Path
 import tempfile
 
 from PIL import Image
+import content_json
 from pack_unit_pose_art import pack
 from pack_overworld_creature_idle import extract
 from prepare_idle_pose_alpha import prepare
@@ -29,8 +30,8 @@ def read(path):
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     compact = path.name in ('units.json','unit_art_manifest.json','unit_animation_manifest.json')
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=None if compact else 2,
-                               separators=(',', ':') if compact else None) + '\n', encoding='utf-8')
+    text = content_json.dumps(data) if compact else json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    path.write_text(text, encoding='utf-8', newline='\n')
 
 
 def uri(path):

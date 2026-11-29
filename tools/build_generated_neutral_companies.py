@@ -18,6 +18,8 @@ import json
 import math
 from pathlib import Path
 
+import content_json
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "content" / "generated_neutral_companies.json"
 ARMY_POWER = json.loads((ROOT / "content" / "ai_hero_weights.json").read_text(encoding="utf-8"))["army_power"]
@@ -511,21 +513,7 @@ def build():
 
 def serialize(catalog):
     """One company or definition per line keeps the file small and its diffs readable."""
-    lines = ["{"]
-    keys = list(catalog)
-    for index, key in enumerate(keys):
-        value = catalog[key]
-        tail = "," if index < len(keys) - 1 else ""
-        if isinstance(value, list):
-            lines.append(" %s: [" % json.dumps(key))
-            for row_index, row in enumerate(value):
-                comma = "," if row_index < len(value) - 1 else ""
-                lines.append("  " + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + comma)
-            lines.append(" ]" + tail)
-        else:
-            lines.append(" %s: %s%s" % (json.dumps(key), json.dumps(value, ensure_ascii=False), tail))
-    lines.append("}")
-    return "\n".join(lines) + "\n"
+    return content_json.dumps(catalog)
 
 
 def main():

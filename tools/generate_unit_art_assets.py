@@ -12,6 +12,8 @@ import zipfile
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import content_json
+
 
 ROOT = Path(__file__).resolve().parents[1]
 UNITS_PATH = ROOT / "content" / "units.json"
@@ -428,8 +430,8 @@ def main() -> int:
         manifest["items"].append(art_record)
         animation_manifest["items"].append(animation_record)
 
-    MANIFEST_PATH.write_text(json.dumps(manifest, separators=(",", ":"), sort_keys=False) + "\n", encoding="utf-8")
-    ANIMATION_MANIFEST_PATH.write_text(json.dumps(animation_manifest, separators=(",", ":"), sort_keys=False) + "\n", encoding="utf-8")
+    content_json.write(MANIFEST_PATH, manifest)
+    content_json.write(ANIMATION_MANIFEST_PATH, animation_manifest)
     print(f"generated {len(units)} unit art records into {ART_ROOT.relative_to(ROOT)}")
     print(f"generated {len(units)} unit animation records into {ANIMATION_ROOT.relative_to(ROOT)}")
     return 0

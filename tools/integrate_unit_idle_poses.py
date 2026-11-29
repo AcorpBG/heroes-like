@@ -14,6 +14,7 @@ import tempfile
 
 from PIL import Image
 
+import content_json
 from pack_unit_pose_art import pack
 from pack_overworld_creature_idle import extract, write_strip
 
@@ -21,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def write_json(path, data, compact=False):
-    path.write_text(json.dumps(data, indent=None if compact else 2,
-                               separators=(',', ':') if compact else None) + '\n', encoding='utf-8')
+    text = content_json.dumps(data) if compact else json.dumps(data, indent=2) + '\n'
+    path.write_text(text, encoding='utf-8', newline='\n')
 
 
 def integrate(candidate_path, frame_msec, generation_path):
