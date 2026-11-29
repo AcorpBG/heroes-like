@@ -15,16 +15,8 @@ static func town_controller_id(town: Dictionary) -> String:
 static func raid_controller_id(raid: Dictionary) -> String:
 	return HumanEngine.native_writing(&"PlayerIdentityRules.raid_controller_id", [raid])
 
-static func contesting_controller_id(encounter: Dictionary) -> String:
-	var player_id := String(encounter.get("contested_by_player_id", ""))
-	return player_id if player_id != "" else String(encounter.get("contested_by_faction_id", ""))
-
 static func resource_controller_id(node: Dictionary) -> String:
 	return HumanEngine.native_writing(&"PlayerIdentityRules.resource_controller_id", [node])
-
-static func task_controller_id(task: Dictionary, fallback: String = "") -> String:
-	var player_id := String(task.get("owner_player_id", ""))
-	return player_id if player_id != "" else String(task.get("owner_faction_id", fallback))
 
 static func player(session, player_id: String) -> Dictionary:
 	return HumanEngine.native_writing(&"PlayerIdentityRules.player", [session, player_id])

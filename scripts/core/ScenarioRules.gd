@@ -47,9 +47,6 @@ static func evaluate_session_for_event(session: SessionStateStoreScript.SessionD
 static func _scenario_objective_dependency(objective: Dictionary, objective_index: Dictionary, seen: Dictionary) -> Dictionary:
 	return HumanEngine.native(&"ScenarioRules._scenario_objective_dependency", [objective, objective_index, seen])
 
-static func clear_dependency_metadata_cache() -> void:
-	_scenario_dependency_metadata_cache.clear()
-
 static func is_objective_met(session: SessionStateStoreScript.SessionData, objective_id: String, bucket: String = "") -> bool:
 	return HumanEngine.native_writing(&"ScenarioRules.is_objective_met", [session, objective_id, bucket])
 

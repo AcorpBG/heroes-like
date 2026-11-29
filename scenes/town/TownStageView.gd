@@ -300,11 +300,6 @@ func set_construction_preview(building_id: String) -> void:
 	_construction_preview_id = candidate
 	queue_redraw()
 
-func construction_preview_snapshot() -> Dictionary:
-	for entry in _town_building_scene_entries(_town_scene_rect(), true):
-		if bool(entry.get("construction_preview", false)): return entry.duplicate(true)
-	return {}
-
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1737,11 +1732,6 @@ func _town_building_texture(building_id: String) -> Texture2D:
 	_town_building_textures[texture_path] = texture
 	return texture
 
-func _town_building_reveal_scale(_building_id: String) -> float:
-	# Retained for existing presentation callers: construction must not change
-	# the exact scene-matched rectangle or momentarily overlap a neighbour.
-	return 1.0
-
 func _town_building_reveal_alpha(building_id: String) -> float:
 	if SettingsService.reduced_motion_enabled() or String(_town_action_presentation.get("event_id", "")) != "town_building_built" or String(_town_action_presentation.get("building_id", "")) != building_id:
 		return 1.0
@@ -2126,57 +2116,6 @@ func validation_scenic_backdrop_summary() -> Dictionary:
 		"overlay_order": ["scenic_or_procedural_stage", "ambient_light_bloom", "status_plaques", "district_strip", "command_markers", "header"],
 	}
 
-func validation_scenic_ambient_light_summary() -> Dictionary:
-	var texture := _scenic_backdrop_texture()
-	var scene_rect := _town_scene_rect()
-	var texture_size := texture.get_size() if texture != null else Vector2.ZERO
-	var source_rect := _cover_source_rect(texture_size, scene_rect.size) if texture != null else Rect2()
-	var entries := _scenic_ambient_light_entries(scene_rect)
-	var all_contained := not entries.is_empty()
-	for entry_value in entries:
-		var entry: Dictionary = entry_value
-		if not bool(entry.get("contained", false)):
-			all_contained = false
-	return {
-		"model": SCENIC_AMBIENT_LIGHT_MODEL,
-		"faction_id": _town_faction_id(),
-		"enabled": _scenic_ambient_light_available(),
-		"processing": is_processing(),
-		"reduced_motion": SettingsService.reduced_motion_enabled(),
-		"high_contrast": FrontierVisualKitScript.high_contrast_enabled(),
-		"pulse_phase": _scenic_ambient_light_phase,
-		"pulse_scale": _scenic_ambient_light_pulse_scale(),
-		"pulse_min": SCENIC_AMBIENT_LIGHT_PULSE_MIN,
-		"pulse_max": SCENIC_AMBIENT_LIGHT_PULSE_MAX,
-		"static_scale": SCENIC_AMBIENT_LIGHT_STATIC_SCALE,
-		"ring_count": SCENIC_AMBIENT_LIGHT_RING_COUNT,
-		"source_rect": source_rect,
-		"destination_rect": scene_rect,
-		"anchor_count": entries.size(),
-		"entries": entries.duplicate(true),
-		"all_contained": all_contained,
-		"draw_order": ["scenic_backdrop", "scenic_dim", "ambient_light_bloom", "status_plaques", "district_strip", "command_markers", "header", "town_action_presentation"],
-	}
-
-func validation_status_plaques_summary() -> Dictionary:
-	var scene_rect := _town_scene_rect()
-	var plaques := _status_plaque_payloads()
-	var rects := _status_plaque_rects(scene_rect, plaques.size())
-	var contained := rects.size() == plaques.size()
-	for rect_value in rects:
-		if not (rect_value is Rect2) or not scene_rect.encloses(rect_value):
-			contained = false
-	return {
-		"plaques": plaques.duplicate(true),
-		"rects": rects.duplicate(true),
-		"plaque_count": plaques.size(),
-		"front_plaque": _contextual_front_plaque(OverworldRulesScript.town_pressure_output(_town, _session)),
-		"occupation": _occupation.duplicate(true),
-		"front": _front.duplicate(true),
-		"contained": contained,
-		"scene_rect": scene_rect,
-	}
-
 func validation_scenic_overlay_summary() -> Dictionary:
 	var scene_rect := _town_scene_rect()
 	var status_payloads := _status_plaque_payloads()
@@ -2226,53 +2165,6 @@ func validation_scenic_overlay_summary() -> Dictionary:
 		"district_accent_height": DISTRICT_ACCENT_HEIGHT,
 		"overlay_area_ratio": overlay_area / scene_area,
 		"payload_authority": "existing_status_and_district_builders",
-	}
-
-func validation_command_watch_summary() -> Dictionary:
-	var scene_rect := _town_scene_rect()
-	var payloads := _command_watch_payloads()
-	var watch_rect := _command_watch_rect(scene_rect)
-	var cell_rects := _command_watch_cell_rects(watch_rect, payloads.size())
-	var status_rects := _status_plaque_rects(scene_rect, _status_plaque_payloads().size())
-	var district_rect := _district_strip_rect(scene_rect)
-	var header_rect := _header_stage_rect(scene_rect)
-	var contained := scene_rect.encloses(watch_rect) and cell_rects.size() == payloads.size()
-	var cells_nonoverlap := true
-	for index in range(cell_rects.size()):
-		var cell_rect: Rect2 = cell_rects[index] if cell_rects[index] is Rect2 else Rect2()
-		if not watch_rect.encloses(cell_rect):
-			contained = false
-		for prior_index in range(index):
-			var prior_rect: Rect2 = cell_rects[prior_index] if cell_rects[prior_index] is Rect2 else Rect2()
-			if cell_rect.intersects(prior_rect):
-				cells_nonoverlap = false
-	var status_nonoverlap := true
-	for status_rect_value in status_rects:
-		if status_rect_value is Rect2 and watch_rect.intersects(status_rect_value):
-			status_nonoverlap = false
-	var legacy_area := 156.0 * 114.0
-	return {
-		"model": COMMAND_WATCH_MODEL,
-		"heading": "TOWN WATCH",
-		"compact": _scenic_overlay_compact(scene_rect),
-		"scene_rect": scene_rect,
-		"payloads": payloads.duplicate(true),
-		"payload_count": payloads.size(),
-		"watch_rect": watch_rect,
-		"cell_rects": cell_rects.duplicate(true),
-		"cell_count": cell_rects.size(),
-		"contained": contained,
-		"cells_nonoverlap": cells_nonoverlap,
-		"status_nonoverlap": status_nonoverlap,
-		"district_nonoverlap": not watch_rect.intersects(district_rect),
-		"header_nonoverlap": not watch_rect.intersects(header_rect),
-		"glass_fill_alpha": COMMAND_WATCH_FILL.a,
-		"cell_fill_alpha": COMMAND_WATCH_CELL_FILL.a,
-		"accent_height": COMMAND_WATCH_ACCENT_HEIGHT,
-		"legacy_area": legacy_area,
-		"watch_area": watch_rect.size.x * watch_rect.size.y,
-		"legacy_area_ratio": (watch_rect.size.x * watch_rect.size.y) / legacy_area,
-		"payload_authority": "existing_town_command_marker_calculations",
 	}
 
 func settlement_summary_text() -> String:

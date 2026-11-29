@@ -972,9 +972,6 @@ func consume_battle_resolution_overworld_presentation(surface: String) -> Dictio
 func validation_pending_battle_resolution_overworld_presentation() -> Dictionary:
 	return _pending_battle_resolution_overworld_presentation.duplicate(true)
 
-func validation_clear_pending_battle_resolution_overworld_presentation() -> void:
-	_clear_pending_battle_resolution_overworld_presentation()
-
 func _clear_pending_battle_resolution_overworld_presentation() -> void:
 	_pending_battle_resolution_overworld_presentation = {}
 
@@ -1248,30 +1245,6 @@ func _route_battle_report(scene_path: String, reason: String, in_place: bool = f
 func validation_set_battle_report_routing_suppressed(suppressed: bool) -> void:
 	_validation_battle_report_routing_suppressed = suppressed
 
-func validation_reset_battle_report_state() -> void:
-	_battle_report_entry_request_count = 0
-	_battle_report_continue_request_count = 0
-	_battle_report_route_attempt_count = 0
-	_battle_report_suppressed_route_count = 0
-	_battle_report_last_entry_result = {}
-	_battle_report_last_continue_result = {}
-	_battle_report_last_route = {}
-
-func validation_battle_report_snapshot() -> Dictionary:
-	var report: Dictionary = BattleRulesScript.pending_battle_report(SessionState.ensure_active_session()) if SessionState.has_playable_session() else {}
-	return {
-		"entry_request_count": _battle_report_entry_request_count,
-		"continue_request_count": _battle_report_continue_request_count,
-		"route_attempt_count": _battle_report_route_attempt_count,
-		"suppressed_route_count": _battle_report_suppressed_route_count,
-		"routing_suppressed": _validation_battle_report_routing_suppressed,
-		"pending": not report.is_empty(),
-		"report_id": String(report.get("report_id", "")),
-		"last_entry_result": _battle_report_last_entry_result.duplicate(true),
-		"last_continue_result": _battle_report_last_continue_result.duplicate(true),
-		"last_route": _battle_report_last_route.duplicate(true),
-	}
-
 func go_to_scenario_outcome() -> Dictionary:
 	_scenario_outcome_request_count += 1
 	if not SessionState.has_playable_session():
@@ -1540,9 +1513,6 @@ func _reconcile_pending_load_resumed_scene(scene_path: String) -> void:
 func resume_latest_session() -> bool:
 	return resume_summary(SaveService.latest_loadable_summary())
 
-func save_active_session_to_selected_manual_slot() -> Dictionary:
-	return save_active_session_to_manual_slot(SaveService.get_selected_manual_slot())
-
 func save_active_session_to_file(name: String, expected_sha256: String = "") -> Dictionary:
 	if not SessionState.has_playable_session():
 		return {"ok": false, "message": "No active expedition is available to save.", "summary": {}}
@@ -1706,12 +1676,6 @@ func _call_next_frame(target: Callable) -> void:
 		if target.is_valid():
 			target.call()
 	, CONNECT_ONE_SHOT)
-
-func validation_set_transition_cover_mode(mode: String) -> void:
-	_transition_cover.validation_set_mode(mode)
-
-func validation_transition_cover_snapshot() -> Dictionary:
-	return _transition_cover.validation_snapshot()
 
 func _reconcile_pending_battle_resolution_overworld_scene(scene_path: String) -> void:
 	if _pending_battle_resolution_overworld_presentation.is_empty():

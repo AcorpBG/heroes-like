@@ -1273,18 +1273,6 @@ func validation_set_outcome_new_session_routing_suppressed(suppressed: bool) -> 
 	_validation_outcome_new_session_routing_suppressed = suppressed
 	return _validation_outcome_new_session_routing_suppressed == suppressed
 
-func validation_reset_outcome_new_session_confirmation_state() -> void:
-	_new_session_confirmation_dialog.hide()
-	_clear_outcome_new_session_confirmation()
-	_last_outcome_new_session_confirmation_result = {}
-	_validation_outcome_new_session_request_count = 0
-	_validation_outcome_new_session_duplicate_request_count = 0
-	_validation_outcome_new_session_cancel_count = 0
-	_validation_outcome_new_session_confirm_count = 0
-	_validation_outcome_new_session_stale_count = 0
-	_validation_outcome_new_session_perform_count = 0
-	_validation_outcome_new_session_route_count = 0
-
 func validation_outcome_new_session_confirmation_snapshot() -> Dictionary:
 	var pending := _pending_outcome_new_session_confirmation.duplicate(true)
 	var cancel_button := _new_session_confirmation_dialog.get_cancel_button()

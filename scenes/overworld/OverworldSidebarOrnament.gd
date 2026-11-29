@@ -86,14 +86,3 @@ func _draw_corner_registration() -> void:
 		var point: Vector2 = corner["point"]
 		draw_line(point, point + Vector2(float(corner["x"]) * arm, 0.0), INK_SOFT, 1.0, true)
 		draw_line(point, point + Vector2(0.0, float(corner["y"]) * arm), INK_SOFT, 1.0, true)
-
-func visual_contract() -> Dictionary:
-	return {
-		"model": MODEL,
-		"passive": mouse_filter == Control.MOUSE_FILTER_IGNORE and focus_mode == Control.FOCUS_NONE,
-		"contained": position.x >= 0.0 and position.y >= 0.0 and (position + size).x <= get_parent_control().size.x and (position + size).y <= get_parent_control().size.y,
-		"grid_lines": 9,
-		"route_points": 5,
-		"compass_spokes": 8,
-		"maximum_alpha": INK.a,
-	}

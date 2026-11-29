@@ -51,10 +51,6 @@ static func pending_paths() -> PackedStringArray:
 	return PackedStringArray(_requested.keys())
 
 
-static func validation_set_enabled(enabled: bool) -> void:
-	_validation_force_enabled = enabled
-
-
 static func validation_snapshot() -> Dictionary:
 	return {
 		"enabled": _enabled(),

@@ -57,9 +57,6 @@ func _get_width() -> int:
 func _get_height() -> int:
 	return foreground.get_height() if foreground != null else 1
 
-func _has_alpha() -> bool:
-	return true
-
 func _draw(canvas: RID, pos: Vector2, modulate: Color, transpose: bool) -> void:
 	_draw_rect(canvas, Rect2(pos, get_size()), false, modulate, transpose)
 

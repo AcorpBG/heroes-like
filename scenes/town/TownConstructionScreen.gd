@@ -195,9 +195,6 @@ func focus_initial() -> void:
 	elif _close_button.is_visible_in_tree():
 		_close_button.grab_focus()
 
-func focus_surfaces() -> Array:
-	return [_peek_bar] if _peek else [_frame]
-
 func set_peek(enabled: bool) -> void:
 	_peek = enabled
 	_frame.visible = not enabled
@@ -310,43 +307,6 @@ func _tile_roles(tile: Control) -> Array:
 		for chip in tile.find_children("Role_*", "PanelContainer", true, false):
 			roles.append(String(chip.get_meta("role", "")))
 	return roles
-
-## Presses a tile's one-click build strip (option 0/1 for exclusive choices).
-func validation_quick_build(slot_id: String, option_index: int = -1) -> bool:
-	var tile: Button = _tiles.get(slot_id)
-	if tile == null:
-		return false
-	var button := tile.find_child("QuickBuild" if option_index < 0 else "QuickBuild_%d" % (option_index + 1), true, false) as Button
-	if button == null:
-		return false
-	button.emit_signal("pressed")
-	return true
-
-## Sends a left double-click to a tile at its left or right half.
-func validation_double_click(slot_id: String, right_half: bool = false) -> bool:
-	var tile: Button = _tiles.get(slot_id)
-	if tile == null:
-		return false
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	event.double_click = true
-	event.position = Vector2(tile.size.x * (0.75 if right_half else 0.25), tile.size.y * 0.4)
-	tile.gui_input.emit(event)
-	return true
-
-func validation_press_primary() -> bool:
-	if not _primary_button.visible or _primary_button.disabled:
-		return false
-	_primary_button.emit_signal("pressed")
-	return true
-
-func validation_press_option(index: int) -> bool:
-	var slot := selected_slot()
-	if String(slot.get("kind", "")) != "choice":
-		return false
-	select_slot(_selected_slot_id, index)
-	return validation_press_primary()
 
 # --- construction ---------------------------------------------------------------------
 
@@ -1699,13 +1659,6 @@ func _building_name(building_id: String) -> String:
 
 func _unit_name(unit_id: String) -> String:
 	return String(ContentService.get_unit(unit_id).get("name", unit_id))
-
-func _unit_role(unit_id: String) -> String:
-	var unit := ContentService.get_unit(unit_id)
-	var role := String(unit.get("role", "")).replace("_", " ").capitalize()
-	if bool(unit.get("ranged", false)):
-		role += " · %d shots" % int(unit.get("shots", 0))
-	return role
 
 func _unit_abilities(unit_id: String) -> String:
 	var names := []

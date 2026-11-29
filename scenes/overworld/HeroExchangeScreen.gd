@@ -234,10 +234,6 @@ func leave_cell(_item: Control) -> void:
 		if _selected.is_empty() and not _split_popup.visible:
 			_set_status(IDLE_HINT, "muted")
 
-func set_split_amount(amount: int) -> void:
-	if _split_slider != null:
-		_split_slider.value = amount
-
 func confirm_split() -> void:
 	if _split.is_empty() or not _split_popup.visible:
 		return

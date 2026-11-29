@@ -293,10 +293,6 @@ static func _describe_artifact(session, record: Dictionary, node: Dictionary, le
 
 # ---------------------------------------------------------------- the three readers
 
-## The hover card: at most three short lines.
-static func hover_text(session, tile: Vector2i, level: int) -> String:
-	return String(hover_card(session, tile, level).text)
-
 ## The hover card's text with what the card needs to colour it: the status
 ## line's index (-1 without one) and the description's tone.
 static func hover_card(session, tile: Vector2i, level: int) -> Dictionary:

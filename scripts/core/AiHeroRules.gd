@@ -518,9 +518,6 @@ static func _govern_towns(session: SessionStateStoreScript.SessionData, context:
 static func _desired_hero_count(session: SessionStateStoreScript.SessionData, controller: String) -> int:
 	return TurnEngine.native_writing(&"AiHeroRules._desired_hero_count", [session, controller])
 
-static func _town_rules() -> Variant:
-	return load("res://scripts/core/TownRules.gd")
-
 ## Covers `cost` at a town's market with the human's trades: each order is
 ## priced and limited by TownRules.market_trade_quote and recorded in the
 ## town's weekly market usage exactly like the market popout's buy, sell and
@@ -662,10 +659,6 @@ const SITE_PASS_DECISION_KEY := "decision_site_pass"
 ## ai_search_walk, src/gdextension/rules/core/ai_search.cpp).
 static func _search(session: SessionStateStoreScript.SessionData, context: Dictionary, entry: Dictionary, radius: int, past_own_heroes: bool = false) -> Dictionary:
 	return AiEngine.native_writing(&"AiHeroRules._search", [session, context, entry, radius, past_own_heroes])
-
-static func _is_water_index(surface: Dictionary, tile_index: int) -> bool:
-	var water: PackedByteArray = surface.get("water", PackedByteArray())
-	return tile_index < water.size() and water[tile_index] != 0
 
 static func _path_to(search: Dictionary, tile_index: int) -> Array:
 	return AiEngine.native_writing(&"AiHeroRules._path_to", [search, tile_index])

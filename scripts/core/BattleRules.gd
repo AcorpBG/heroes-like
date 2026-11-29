@@ -87,9 +87,6 @@ static func create_battle_payload(session: SessionStateStoreScript.SessionData, 
 static func normalize_battle_state_bridge(session) -> bool:
 	return normalize_battle_state(session)
 
-static func battle_payload_can_resume_bridge(session) -> bool:
-	return battle_payload_can_resume(session)
-
 static func battle_payload_can_resume(session: SessionStateStoreScript.SessionData) -> bool:
 	return BattleEngine.native_writing(&"BattleRules.battle_payload_can_resume", [session])
 
@@ -431,39 +428,6 @@ static func forecast_text(lines: Array) -> String:
 static func spell_consequence_preview(session: SessionStateStoreScript.SessionData, spell_id: String, target_id: String = "") -> Dictionary:
 	return BattleEngine.native_writing(&"BattleRules.spell_consequence_preview", [session, spell_id, target_id])
 
-static func describe_initiative_track(session: SessionStateStoreScript.SessionData) -> String:
-	if session == null or session.battle.is_empty():
-		return "Initiative track unavailable."
-	var battle = session.battle
-	var turn_order = battle.get("turn_order", [])
-	if not (turn_order is Array) or turn_order.is_empty():
-		return "Initiative is still being established."
-	var lines = []
-	for index in range(turn_order.size()):
-		var battle_id = String(turn_order[index])
-		var stack = _get_stack_by_id(battle, battle_id)
-		if stack.is_empty() or _alive_count(stack) <= 0:
-			continue
-		var marker = "UP"
-		if battle_id == String(battle.get("active_stack_id", "")):
-			marker = "NOW"
-		elif index < int(battle.get("turn_index", 0)):
-			marker = "DONE"
-		lines.append("%s %s [%s] | Init %d | x%d | HP %d" % [
-			marker,
-			_stack_label(stack),
-			_side_label(String(stack.get("side", ""))),
-			_stack_initiative_total(stack, battle),
-			_alive_count(stack),
-			int(stack.get("total_health", 0)),
-		])
-	return "\n".join(lines) if not lines.is_empty() else "No active stacks remain."
-
-static func describe_active_context(session: SessionStateStoreScript.SessionData) -> String:
-	if session == null or session.battle.is_empty():
-		return "No active stack."
-	return _stack_focus_summary(get_active_stack(session.battle), session.battle, true)
-
 static func active_consequence_payload(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"BattleRules.active_consequence_payload", [session])
 
@@ -475,22 +439,6 @@ static func post_action_recap_payload(session: SessionStateStoreScript.SessionDa
 
 static func describe_target_context(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"BattleRules.describe_target_context", [session])
-
-static func describe_effect_board(session: SessionStateStoreScript.SessionData) -> String:
-	if session == null or session.battle.is_empty():
-		return "No active effects."
-	var lines = []
-	for stack in session.battle.get("stacks", []):
-		if not (stack is Dictionary) or _alive_count(stack) <= 0:
-			continue
-		var effect_summary = SpellRulesScript.effect_summary(stack, session.battle)
-		if effect_summary != "":
-			lines.append("%s [%s]: %s" % [
-				_stack_label(stack),
-				_side_label(String(stack.get("side", ""))),
-				effect_summary,
-			])
-	return "\n".join(lines) if not lines.is_empty() else "No active spell or status effects are shaping this round."
 
 static func describe_dispatch(session: SessionStateStoreScript.SessionData, last_message: String = "") -> String:
 	if session == null or session.battle.is_empty():
@@ -514,149 +462,6 @@ static func describe_dispatch(session: SessionStateStoreScript.SessionData, last
 static func describe_action_surface(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"BattleRules.describe_action_surface", [session])
 
-static func target_handoff_cue_payload(session: SessionStateStoreScript.SessionData) -> Dictionary:
-	if session == null or session.battle.is_empty():
-		return {
-			"visible_text": "Target handoff: no battle is loaded.",
-			"tooltip_text": "Target Handoff\n- No battle is loaded.",
-			"focus": "",
-			"board_click": "",
-			"cycle": "",
-			"move": "",
-		}
-	var battle = session.battle
-	var active_stack = get_active_stack(battle)
-	var target = get_selected_target(battle)
-	var target_label := _stack_label(target) if not target.is_empty() else "no target"
-	var legal_target_ids := _legal_attack_target_ids_for_active_stack(battle)
-	var enemy_count := _alive_stacks_for_side(battle, "enemy").size()
-	var cycle_line := ""
-	if legal_target_ids.size() > 1:
-		cycle_line = "Prev/Next cycles %d legal targets." % legal_target_ids.size()
-	elif legal_target_ids.size() == 1:
-		cycle_line = "Only one legal target is ready."
-	elif enemy_count > 1:
-		cycle_line = "Prev/Next checks %d enemy stacks." % enemy_count
-	elif enemy_count == 1:
-		cycle_line = "Only one enemy stack remains."
-	else:
-		cycle_line = "No living enemy target remains."
-
-	var visible := ""
-	var board_line := ""
-	var move_line := ""
-	if active_stack.is_empty():
-		visible = "Target handoff: wait for the next stack."
-		board_line = "No stack is ready to act."
-	elif String(active_stack.get("side", "")) != "player":
-		visible = "Target handoff: enemy initiative; command returns after this action."
-		board_line = _player_input_locked_summary()
-	else:
-		var click_intent := selected_target_board_click_intent(battle)
-		var movement_intent := active_movement_board_click_intent(battle)
-		var continuity_context := selected_target_continuity_context(battle)
-		var closing_context := selected_target_closing_context(battle)
-		board_line = String(click_intent.get("message", ""))
-		if not continuity_context.is_empty():
-			board_line = String(continuity_context.get("message", board_line))
-		elif not closing_context.is_empty():
-			board_line = String(closing_context.get("message", board_line))
-		if board_line == "":
-			board_line = "Board: select an enemy or move hex to preview; confirm to commit."
-		move_line = String(movement_intent.get("message", ""))
-		var click_action := String(click_intent.get("action", ""))
-		var click_label := String(click_intent.get("label", "")).strip_edges()
-		if click_action != "" and click_label != "" and not target.is_empty():
-			visible = "Target handoff: %s | Try: click target to %s." % [
-				target_label,
-				click_label.to_lower(),
-			]
-		elif String(movement_intent.get("action", "")) == "move":
-			visible = "Target handoff: %s | Try: click move hex to move." % target_label
-		else:
-			visible = "Target handoff: %s | Try: cycle or use a ready order." % target_label
-
-	var tooltip := "Target Handoff\n- Focus: %s\n- Board click: %s\n- Cycle: %s" % [
-		target_label,
-		board_line,
-		cycle_line,
-	]
-	if move_line != "":
-		tooltip += "\n- Move: %s" % move_line
-	tooltip += "\n- Ready check: %s" % describe_action_readiness_confirmation(session)
-	return {
-		"visible_text": visible,
-		"tooltip_text": tooltip,
-		"focus": target_label,
-		"board_click": board_line,
-		"cycle": cycle_line,
-		"move": move_line,
-	}
-
-static func objective_check_cue_payload(session: SessionStateStoreScript.SessionData) -> Dictionary:
-	if session == null or session.battle.is_empty():
-		return {
-			"visible_text": "Objective check: no battle is loaded.",
-			"tooltip_text": "Objective Check\n- No battle is loaded.",
-			"field": "",
-			"pressure": "",
-			"next_step": "",
-			"readiness": "unavailable",
-		}
-	var battle = session.battle
-	var active_stack = get_active_stack(battle)
-	var target = get_selected_target(battle)
-	var surface := get_action_surface(session)
-	var field_line := _field_objective_status_brief(battle)
-	var pressure_line := _field_objective_pressure_summary(battle)
-	var next_step := _objective_pull_line(session, battle, surface, active_stack, target)
-	var readiness := "Ready"
-	var order_line := ""
-	if active_stack.is_empty():
-		readiness = "Waiting"
-		next_step = "Wait for the next stack or battle resolution."
-	elif String(active_stack.get("side", "")) != "player":
-		readiness = "Locked"
-		next_step = "Enemy initiative is active; wait for command to return."
-	else:
-		var action_id := _preferred_player_action_id(surface, active_stack)
-		if action_id != "":
-			var action: Dictionary = surface.get(action_id, {}) if surface.get(action_id, {}) is Dictionary else {}
-			var action_label := String(action.get("label", action_id.capitalize())).strip_edges()
-			var action_readiness := String(action.get("readiness", "")).strip_edges()
-			order_line = "%s%s" % [
-				action_label,
-				" (%s)" % action_readiness if action_readiness != "" else "",
-			]
-		else:
-			readiness = "Check"
-	if field_line == "":
-		field_line = "no active field objective"
-	if pressure_line == "":
-		pressure_line = "line break is the main battle pressure"
-	if next_step.strip_edges() == "":
-		next_step = "Choose the next legal order."
-	var visible := "Objective check: %s; %s." % [field_line, next_step]
-	var tooltip_lines := [
-		"Objective Check",
-		"- Field: %s" % field_line,
-		"- Pressure: %s" % pressure_line,
-		"- Readiness: %s" % readiness,
-		"- Next practical action: %s" % next_step,
-		"- Inspection: checking this cue does not spend an action or advance initiative.",
-	]
-	if order_line != "":
-		tooltip_lines.insert(4, "- Current order lever: %s" % order_line)
-	return {
-		"visible_text": visible,
-		"tooltip_text": "\n".join(tooltip_lines),
-		"field": field_line,
-		"pressure": pressure_line,
-		"next_step": next_step,
-		"readiness": readiness,
-		"order": order_line,
-	}
-
 static func describe_action_readiness_confirmation(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"BattleRules.describe_action_readiness_confirmation", [session])
 
@@ -668,39 +473,6 @@ static func _preferred_spell_timing_action(session: SessionStateStoreScript.Sess
 
 static func _preferred_player_action_id(surface: Dictionary, active_stack: Dictionary) -> String:
 	return HumanEngine.native_writing(&"BattleRules._preferred_player_action_id", [surface, active_stack])
-
-static func _objective_pull_line(
-	session: SessionStateStoreScript.SessionData,
-	battle: Dictionary,
-	surface: Dictionary,
-	active_stack: Dictionary,
-	target: Dictionary
-) -> String:
-	if not active_stack.is_empty() and String(active_stack.get("side", "")) == "player":
-		var action_id = _preferred_player_action_id(surface, active_stack)
-		if action_id != "":
-			var preview = _field_objective_action_preview(
-				battle,
-				{
-					"action": action_id,
-					"side": "player",
-					"battle_id": String(active_stack.get("battle_id", "")),
-					"target_battle_id": String(target.get("battle_id", "")),
-				}
-			)
-			if preview != "":
-				return preview
-	var urgency = _field_objective_urgency_summary(session, battle)
-	if urgency != "":
-		return urgency
-	var scenario = ContentService.get_scenario_readonly(session.scenario_id)
-	var encounter_objective = _encounter_objective_for_battle(session, battle, scenario)
-	if not encounter_objective.is_empty():
-		return "Clearing this host advances %s." % ScenarioRulesScript._objective_label(session, encounter_objective)
-	var objective_brief = _field_objective_pressure_brief(battle)
-	if objective_brief != "":
-		return objective_brief
-	return "No battlefield objective is pulling harder than the line break."
 
 static func _next_enemy_reply_stack(battle: Dictionary) -> Dictionary:
 	return HumanEngine.native_writing(&"BattleRules._next_enemy_reply_stack", [battle])

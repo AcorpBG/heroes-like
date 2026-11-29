@@ -1183,9 +1183,6 @@ func _raise_portal_fx() -> void:
 	_state_layer.move_child(_portal_fx, -1)
 	_sync_presentation_processing()
 
-func validation_portal_fx_snapshot() -> Dictionary:
-	return _portal_fx.snapshot() if _portal_fx != null else {}
-
 func present_spell_cast_presentation(presentation: Dictionary) -> Dictionary:
 	_sync_spell_cast_presentation(presentation)
 	return validation_spell_cast_presentation()
@@ -1837,14 +1834,6 @@ func _bool_grid_cache_signature(grid) -> int:
 	# Native content hash: still sees rows changed in place, without a
 	# per-cell GDScript loop over the whole map.
 	return _combine_cache_signature(CACHE_SIGNATURE_SEED, hash(grid))
-
-func _variant_array_cache_signature(values) -> int:
-	if not (values is Array):
-		return hash(typeof(values))
-	var signature := _combine_cache_signature(CACHE_SIGNATURE_SEED, values.size())
-	for value in values:
-		signature = _combine_cache_signature(signature, hash(var_to_str(value)))
-	return signature
 
 func _placement_array_cache_signature(values, fields: Array) -> int:
 	if not (values is Array):
@@ -2605,15 +2594,6 @@ func _draw_placement_debug_tile(board_rect: Rect2, tile: Vector2i, fill_color: C
 	_canvas_draw_rect(rect, fill_color, true)
 	_canvas_draw_rect(rect, border_color, false, maxf(1.0, rect.size.x * 0.035))
 
-func _draw_tile_background(tile: Vector2i, rect: Rect2) -> void:
-	_draw_tile_session_static_background(tile, rect)
-	_draw_tile_state_overlay(tile, rect)
-
-func _draw_tile_session_static_background(tile: Vector2i, rect: Rect2) -> void:
-	_draw_tile_terrain_surface(tile, rect)
-	_draw_terrain_macro_lighting(tile, rect)
-	_draw_road_overlay(tile, rect)
-
 func _draw_tile_terrain_surface(tile: Vector2i, rect: Rect2) -> void:
 	var terrain = _terrain_at(tile)
 	if terrain == "":
@@ -2955,23 +2935,6 @@ func _draw_tile_variant_marks(tile: Vector2i, rect: Rect2, terrain: String, visi
 	if seed % 2 == 0:
 		var second := rect.position + rect.size * Vector2(0.22 + (float((seed / 3) % 50) / 100.0), 0.56 + (float((seed / 11) % 28) / 100.0))
 		_canvas_draw_line(second, second + Vector2(rect.size.x * 0.16, -rect.size.y * 0.04), color, 1.4)
-
-func _draw_terrain_macro_lighting(tile: Vector2i, rect: Rect2) -> void:
-	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
-		return
-	var samples := _terrain_macro_lighting_corner_samples(tile)
-	if samples.size() != 4:
-		return
-	var points := PackedVector2Array([
-		rect.position,
-		Vector2(rect.end.x, rect.position.y),
-		rect.end,
-		Vector2(rect.position.x, rect.end.y),
-	])
-	var colors := PackedColorArray()
-	for sample_value in samples:
-		colors.append(_terrain_macro_lighting_color(float(sample_value)))
-	_canvas_draw_polygon(points, colors)
 
 func _draw_terrain_grain_overlay(board_rect: Rect2) -> bool:
 	if board_rect.size.x <= 0.0 or board_rect.size.y <= 0.0:
@@ -4144,10 +4107,6 @@ func _tile_focus_layout(tile: Vector2i, tile_rect: Rect2) -> Dictionary:
 		"hover_visual_profile": _hover_reticle_visual_profile(town_rect),
 		"town_entry_tile": _vector2i_payload(_town_entry_tile(town)) if uses_town_footprint else {},
 	}
-
-func _draw_tile_icon(tile: Vector2i, rect: Rect2) -> void:
-	_draw_tile_state_icon(tile, rect)
-	_draw_tile_dynamic_icon(tile, rect)
 
 func _draw_tile_scenery_icon(tile: Vector2i, rect: Rect2) -> void:
 	if not _fog_explored(tile.x, tile.y):
@@ -5519,13 +5478,6 @@ func _object_texture_visible_region(asset_id: String, texture: Texture2D) -> Dic
 		_object_texture_visible_regions[cache_key] = payload.duplicate(true)
 	return payload
 
-func _object_texture_visible_source_rect(asset_id: String, texture: Texture2D) -> Rect2:
-	var region := _object_texture_visible_region(asset_id, texture)
-	var source_rect: Rect2 = region.get("source_rect", Rect2(Vector2.ZERO, texture.get_size()))
-	if source_rect.size.x <= 0.0 or source_rect.size.y <= 0.0:
-		return Rect2(Vector2.ZERO, texture.get_size())
-	return source_rect
-
 func _object_sprite_visual_metrics(
 	rect: Rect2,
 	profile: Dictionary,
@@ -6417,159 +6369,6 @@ func _draw_procedural_contact_marks(anchor: Dictionary, family: String, remember
 			_canvas_draw_line(center + Vector2(radii.x * 0.16, radii.y * 0.50), center + Vector2(radii.x * 0.66, radii.y * 0.18), contact_color, width)
 			_canvas_draw_line(center + Vector2(-radii.x * 0.22, radii.y * 0.04), center + Vector2(radii.x * 0.22, radii.y * 0.06), highlight_color, maxf(1.0, extent * 0.010))
 
-func _draw_marker_plate(rect: Rect2, remembered: bool = false, radius_factor: float = MARKER_PLATE_RADIUS_FACTOR, footprint: Vector2i = Vector2i(1, 1), tile: Vector2i = Vector2i(-1, -1)) -> Dictionary:
-	var extent := minf(rect.size.x, rect.size.y)
-	var center := rect.get_center() + Vector2(0.0, extent * MARKER_GROUND_ANCHOR_Y_OFFSET_FACTOR)
-	var radius := maxf(7.0, extent * radius_factor)
-	var normalized_footprint := _normalized_footprint(footprint)
-	var shadow_offset := Vector2(0.0, maxf(1.5, extent * 0.045))
-	var footprint_width_scale := 1.0 + (float(normalized_footprint.x - 1) * MARKER_FOOTPRINT_WIDTH_STEP)
-	var footprint_height_scale := 1.0 + (float(normalized_footprint.y - 1) * MARKER_FOOTPRINT_HEIGHT_STEP)
-	var radii := Vector2(
-		radius * MARKER_GROUND_ANCHOR_WIDTH_FACTOR * footprint_width_scale,
-		maxf(3.0, radius * MARKER_GROUND_ANCHOR_HEIGHT_FACTOR * footprint_height_scale)
-	)
-	_draw_placement_bed(tile, center, radii, remembered, extent, normalized_footprint)
-	_draw_directional_contact_shadow(center, radii, remembered, extent, normalized_footprint)
-	_canvas_draw_colored_polygon(
-		_ellipse_points(center + shadow_offset, Vector2(radii.x * 1.10, radii.y * 1.24)),
-		MARKER_SHADOW_COLOR
-	)
-	_canvas_draw_colored_polygon(_ellipse_points(center, radii), MARKER_PLATE_MEMORY if remembered else MARKER_PLATE_VISIBLE)
-	_canvas_draw_polyline(
-		_ellipse_points(center, radii, 24, true),
-		MARKER_RING_MEMORY if remembered else MARKER_RING_VISIBLE,
-		maxf(1.5, extent * 0.025)
-	)
-	_draw_ground_anchor_tie_marks(center, radii, remembered, extent)
-	if remembered:
-		_draw_memory_echo_marks(center, radius, extent)
-	return {
-		"center": center,
-		"radii": radii,
-		"extent": extent,
-		"footprint": normalized_footprint,
-	}
-
-func _draw_placement_bed(tile: Vector2i, center: Vector2, radii: Vector2, remembered: bool, extent: float, footprint: Vector2i) -> void:
-	if radii.x <= 0.0 or radii.y <= 0.0 or extent <= 0.0:
-		return
-	var terrain := _terrain_at(tile) if tile.x >= 0 and tile.y >= 0 else ""
-	var base_color: Color = _terrain_color(terrain, "base_color", TERRAIN_COLORS.get(terrain, TERRAIN_COLORS["grass"]))
-	var detail_color: Color = _terrain_color(terrain, "detail_color", Color(0.70, 0.62, 0.38, 1.0))
-	var alpha := _placement_bed_alpha(remembered)
-	var bed_center := center + Vector2(0.0, radii.y * 0.04)
-	var bed_radii := Vector2(radii.x * 1.24, radii.y * 1.52)
-	var bed_color := _placement_bed_color(base_color, detail_color, remembered, alpha)
-	_canvas_draw_colored_polygon(_placement_bed_points(tile, bed_center, bed_radii, footprint), bed_color)
-	_canvas_draw_colored_polygon(
-		_placement_bed_points(tile + Vector2i(3, 5), bed_center + Vector2(0.0, radii.y * 0.03), Vector2(radii.x * 0.94, radii.y * 1.06), footprint),
-		Color(bed_color.r, bed_color.g, bed_color.b, bed_color.a * 0.36)
-	)
-	_draw_placement_bed_scuffs(bed_center, bed_radii, detail_color, remembered, extent)
-
-func _draw_foreground_occlusion_lip(anchor: Dictionary, remembered: bool) -> void:
-	if anchor.is_empty():
-		return
-	var center: Vector2 = anchor.get("center", Vector2.ZERO)
-	var radii: Vector2 = anchor.get("radii", Vector2.ZERO)
-	var extent := float(anchor.get("extent", 0.0))
-	if radii.x <= 0.0 or radii.y <= 0.0:
-		return
-	var lip_color := Color(0.23, 0.18, 0.10, 0.34)
-	var highlight_color := Color(0.75, 0.63, 0.32, 0.18)
-	if remembered:
-		lip_color = Color(0.60, 0.80, 0.84, 0.34)
-		highlight_color = Color(0.90, 0.98, 1.0, 0.22)
-	_draw_base_occlusion_pads(center, radii, remembered, extent)
-	var left := center + Vector2(-radii.x * 0.72, radii.y * 0.28)
-	var mid := center + Vector2(0.0, radii.y * 0.58)
-	var right := center + Vector2(radii.x * 0.72, radii.y * 0.28)
-	_canvas_draw_polyline(PackedVector2Array([left, mid, right]), lip_color, maxf(1.4, extent * 0.022))
-	_canvas_draw_line(center + Vector2(-radii.x * 0.38, radii.y * 0.05), center + Vector2(radii.x * 0.34, radii.y * 0.08), highlight_color, maxf(1.0, extent * 0.012))
-
-func _draw_directional_contact_shadow(center: Vector2, radii: Vector2, remembered: bool, extent: float, footprint: Vector2i) -> void:
-	if radii.x <= 0.0 or radii.y <= 0.0 or extent <= 0.0:
-		return
-	var footprint_width := 1.0 + (float(maxi(footprint.x - 1, 0)) * 0.10)
-	var footprint_depth := 1.0 + (float(maxi(footprint.y - 1, 0)) * 0.14)
-	var sweep := Vector2(radii.x * 0.18, radii.y * 0.54)
-	var color := OBJECT_CONTACT_SHADOW_MEMORY if remembered else OBJECT_CONTACT_SHADOW_VISIBLE
-	var points := PackedVector2Array([
-		center + Vector2(-radii.x * 0.58, -radii.y * 0.10),
-		center + sweep + Vector2(-radii.x * 0.96 * footprint_width, radii.y * 0.02),
-		center + sweep + Vector2(-radii.x * 0.44 * footprint_width, radii.y * 0.78 * footprint_depth),
-		center + sweep + Vector2(radii.x * 0.84 * footprint_width, radii.y * 0.70 * footprint_depth),
-		center + sweep + Vector2(radii.x * 1.02 * footprint_width, -radii.y * 0.04),
-		center + Vector2(radii.x * 0.54, -radii.y * 0.12),
-	])
-	_canvas_draw_colored_polygon(points, color)
-	_canvas_draw_line(
-		center + Vector2(-radii.x * 0.46, radii.y * 0.18),
-		center + sweep + Vector2(radii.x * 0.70 * footprint_width, radii.y * 0.26 * footprint_depth),
-		Color(color.r, color.g, color.b, color.a * 0.46),
-		maxf(1.0, extent * 0.012)
-	)
-
-func _draw_base_occlusion_pads(center: Vector2, radii: Vector2, remembered: bool, extent: float) -> void:
-	var color := OBJECT_BASE_OCCLUSION_MEMORY if remembered else OBJECT_BASE_OCCLUSION_VISIBLE
-	var band := PackedVector2Array([
-		center + Vector2(-radii.x * 0.64, radii.y * 0.26),
-		center + Vector2(-radii.x * 0.36, radii.y * 0.66),
-		center + Vector2(radii.x * 0.30, radii.y * 0.70),
-		center + Vector2(radii.x * 0.66, radii.y * 0.30),
-		center + Vector2(radii.x * 0.42, radii.y * 0.48),
-		center + Vector2(-radii.x * 0.42, radii.y * 0.46),
-	])
-	_canvas_draw_colored_polygon(band, color)
-	var pad_width := maxf(1.0, extent * 0.016)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.50, radii.y * 0.49), center + Vector2(-radii.x * 0.12, radii.y * 0.68), Color(color.r, color.g, color.b, color.a * 0.78), pad_width)
-	_canvas_draw_line(center + Vector2(radii.x * 0.08, radii.y * 0.68), center + Vector2(radii.x * 0.54, radii.y * 0.49), Color(color.r, color.g, color.b, color.a * 0.78), pad_width)
-
-func _draw_upper_mass_backdrop(anchor: Dictionary, family: String, remembered: bool, footprint: Vector2i) -> void:
-	if anchor.is_empty():
-		return
-	var center: Vector2 = anchor.get("center", Vector2.ZERO)
-	var radii: Vector2 = anchor.get("radii", Vector2.ZERO)
-	var extent := float(anchor.get("extent", 0.0))
-	if radii.x <= 0.0 or radii.y <= 0.0 or extent <= 0.0:
-		return
-	var metrics := _upper_mass_backdrop_metrics(family, footprint, radii, extent)
-	var width := float(metrics.get("width", 0.0))
-	var height := float(metrics.get("height", 0.0))
-	var top_width := float(metrics.get("top_width", 0.0))
-	if width <= 0.0 or height <= 0.0 or top_width <= 0.0:
-		return
-
-	var wash_color := OBJECT_UPPER_BACKDROP_MEMORY if remembered else OBJECT_UPPER_BACKDROP_VISIBLE
-	var mass_shadow_color := OBJECT_VERTICAL_MASS_SHADOW_MEMORY if remembered else OBJECT_VERTICAL_MASS_SHADOW_VISIBLE
-	var points := PackedVector2Array([
-		center + Vector2(-width * 0.50, radii.y * 0.30),
-		center + Vector2(-width * 0.46, -height * 0.30),
-		center + Vector2(-top_width * 0.58, -height * 0.88),
-		center + Vector2(0.0, -height),
-		center + Vector2(top_width * 0.62, -height * 0.84),
-		center + Vector2(width * 0.44, -height * 0.28),
-		center + Vector2(width * 0.52, radii.y * 0.28),
-	])
-	_canvas_draw_colored_polygon(points, wash_color)
-
-	var mass_points := PackedVector2Array([
-		center + Vector2(-top_width * 0.20, -height * 0.78),
-		center + Vector2(top_width * 0.26, -height * 0.72),
-		center + Vector2(width * 0.22, -height * 0.16),
-		center + Vector2(width * 0.18, radii.y * 0.25),
-		center + Vector2(-width * 0.20, radii.y * 0.26),
-		center + Vector2(-width * 0.24, -height * 0.18),
-	])
-	_canvas_draw_colored_polygon(mass_points, mass_shadow_color)
-	_canvas_draw_line(
-		center + Vector2(-width * 0.32, -height * 0.18),
-		center + Vector2(-top_width * 0.38, -height * 0.72),
-		Color(wash_color.r, wash_color.g, wash_color.b, wash_color.a * 0.54),
-		maxf(1.0, extent * 0.012)
-	)
-
 func _upper_mass_backdrop_metrics(family: String, footprint: Vector2i, radii: Vector2, extent: float) -> Dictionary:
 	var normalized_footprint := _normalized_footprint(footprint)
 	var footprint_width := 1.0 + (float(maxi(normalized_footprint.x - 1, 0)) * 0.16)
@@ -6649,35 +6448,6 @@ func _placement_bed_points(tile: Vector2i, center: Vector2, radii: Vector2, foot
 	if closed and not points.is_empty():
 		points.append(points[0])
 	return points
-
-func _draw_placement_bed_scuffs(center: Vector2, radii: Vector2, detail_color: Color, remembered: bool, extent: float) -> void:
-	var alpha := 0.22 if remembered else 0.18
-	var scuff_color := Color(detail_color.r, detail_color.g, detail_color.b, alpha)
-	var width := maxf(1.0, extent * 0.010)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.72, -radii.y * 0.08), center + Vector2(-radii.x * 0.38, -radii.y * 0.18), scuff_color, width)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.68, radii.y * 0.34), center + Vector2(-radii.x * 0.42, radii.y * 0.52), scuff_color, width)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.10, radii.y * 0.66), center + Vector2(radii.x * 0.26, radii.y * 0.62), scuff_color, width)
-	_canvas_draw_line(center + Vector2(radii.x * 0.42, -radii.y * 0.12), center + Vector2(radii.x * 0.70, radii.y * 0.03), scuff_color, width)
-
-func _ellipse_points(center: Vector2, radii: Vector2, segment_count: int = 24, closed: bool = false) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var safe_segment_count := maxi(8, segment_count)
-	for index in range(safe_segment_count):
-		var angle := (TAU * float(index)) / float(safe_segment_count)
-		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
-	if closed and not points.is_empty():
-		points.append(points[0])
-	return points
-
-func _draw_ground_anchor_tie_marks(center: Vector2, radii: Vector2, remembered: bool, extent: float) -> void:
-	var color := Color(0.42, 0.34, 0.17, 0.34)
-	if remembered:
-		color = Color(0.74, 0.90, 0.94, 0.48)
-	var width := maxf(1.0, extent * 0.014)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.82, radii.y * 0.30), center + Vector2(-radii.x * 0.56, radii.y * 0.58), color, width)
-	_canvas_draw_line(center + Vector2(-radii.x * 0.24, radii.y * 0.52), center + Vector2(-radii.x * 0.04, radii.y * 0.72), color, width)
-	_canvas_draw_line(center + Vector2(radii.x * 0.22, radii.y * 0.52), center + Vector2(radii.x * 0.45, radii.y * 0.70), color, width)
-	_canvas_draw_line(center + Vector2(radii.x * 0.62, radii.y * 0.26), center + Vector2(radii.x * 0.86, radii.y * 0.48), color, width)
 
 func _draw_memory_echo_marks(center: Vector2, radius: float, extent: float) -> void:
 	var color := Color(0.86, 0.94, 0.96, 0.76)
@@ -7884,25 +7654,6 @@ func validation_object_sprite_scale_payload(asset_id: String, family: String, fo
 		"cache_repeat_exact": first_region == second_region and cache_size_after_first == cache_size_after_second,
 	}
 
-func validation_content_object_sprite_scale_payload(object_id: String, asset_id: String) -> Dictionary:
-	var profile_value = _map_object_content_profiles.get(object_id, {})
-	if not (profile_value is Dictionary) or profile_value.is_empty():
-		return {}
-	var profile: Dictionary = profile_value.duplicate(true)
-	var footprint := _object_profile_footprint(profile)
-	var payload := validation_object_sprite_scale_payload(asset_id, String(profile.get("family", "pickup")), footprint, profile)
-	payload["content_profile"] = {
-		"id": String(profile.get("id", "")),
-		"family": String(profile.get("family", "")),
-		"primary_class": String(profile.get("primary_class", "")),
-		"footprint_tier": String(profile.get("footprint_tier", "")),
-		"footprint": {"width": footprint.x, "height": footprint.y},
-		"passable": bool(profile.get("passable", true)),
-		"visitable": bool(profile.get("visitable", true)),
-		"map_roles": profile.get("map_roles", []).duplicate(true),
-	}
-	return payload
-
 func validation_town_sprite_scale_payload(asset_id: String = "town_faction_embercourt") -> Dictionary:
 	var texture = _object_texture_for_asset(asset_id)
 	if not (texture is Texture2D):
@@ -8731,121 +8482,6 @@ func validation_hero_presentation_profiles() -> Array:
 
 func validation_hero_draw_layout(tile: Vector2i, moving: bool = false) -> Dictionary:
 	return _hero_draw_layout_payload(_tile_rect(_board_rect(), tile), tile, not moving)
-
-func validation_tile_focus_layout(tile: Vector2i) -> Dictionary:
-	var tile_rect := _tile_rect(_board_rect(), tile)
-	var layout := _tile_focus_layout(tile, tile_rect)
-	var hero_focus_rect: Rect2 = layout.get("hero_focus_rect", tile_rect)
-	var selection_rect: Rect2 = layout.get("selection_rect", tile_rect)
-	var hover_rect: Rect2 = layout.get("hover_rect", tile_rect)
-	var hover_visual_profile: Dictionary = layout.get("hover_visual_profile", {}).duplicate(true)
-	if not hover_visual_profile.is_empty():
-		hover_visual_profile["perimeter_rect"] = _rect_payload(hover_visual_profile.get("perimeter_rect", hover_rect))
-		var hover_color: Color = hover_visual_profile.get("corner_color", HOVER_COLOR)
-		hover_visual_profile["corner_color"] = _color_payload(hover_color)
-	var hero_command_marker_profile: Dictionary = layout.get("hero_command_marker_profile", {}).duplicate(true)
-	if not hero_command_marker_profile.is_empty():
-		hero_command_marker_profile["focus_rect"] = _rect_payload(hero_command_marker_profile.get("focus_rect", hero_focus_rect))
-		hero_command_marker_profile["marker_rect"] = _rect_payload(hero_command_marker_profile.get("marker_rect", hero_focus_rect))
-	var town_selection_visual_profile := _town_selection_visual_profile(selection_rect) if bool(layout.get("selection_uses_cartographic_town_perimeter", false)) else {}
-	if not town_selection_visual_profile.is_empty():
-		town_selection_visual_profile["perimeter_rect"] = _rect_payload(town_selection_visual_profile.get("perimeter_rect", selection_rect))
-	var tile_selection_visual_profile := _tile_selection_visual_profile(selection_rect) if bool(layout.get("selection_uses_cartographic_tile_reticle", false)) else {}
-	if not tile_selection_visual_profile.is_empty():
-		tile_selection_visual_profile["perimeter_rect"] = _rect_payload(tile_selection_visual_profile.get("perimeter_rect", selection_rect))
-	return {
-		"tile": _vector2i_payload(tile),
-		"tile_rect": _rect_payload(tile_rect),
-		"hero_focus_rect": _rect_payload(hero_focus_rect),
-		"hero_command_marker_profile": hero_command_marker_profile,
-		"hero_uses_compact_town_footprint_rect": bool(layout.get("hero_uses_compact_town_footprint_rect", false)),
-		"selection_rect": _rect_payload(selection_rect),
-		"selection_uses_town_footprint_rect": bool(layout.get("selection_uses_town_footprint_rect", false)),
-		"selection_uses_interior_fill": bool(layout.get("selection_uses_interior_fill", true)),
-		"selection_uses_cartographic_town_perimeter": bool(layout.get("selection_uses_cartographic_town_perimeter", false)),
-		"selection_uses_cartographic_tile_reticle": bool(layout.get("selection_uses_cartographic_tile_reticle", false)),
-		"selection_visual_model": String(layout.get("selection_visual_model", "")),
-		"town_selection_visual_profile": town_selection_visual_profile.duplicate(true),
-		"tile_selection_visual_profile": tile_selection_visual_profile.duplicate(true),
-		"hover_rect": _rect_payload(hover_rect),
-		"hover_uses_town_footprint_rect": bool(layout.get("hover_uses_town_footprint_rect", false)),
-		"hover_visual_model": String(layout.get("hover_visual_model", "")),
-		"hover_visual_profile": hover_visual_profile,
-		"town_entry_tile": layout.get("town_entry_tile", {}).duplicate(true),
-	}
-
-func validation_hover_presentation() -> Dictionary:
-	if _hover_tile.x < 0 or _hover_tile.y < 0 or _hover_tile.x >= _map_size.x or _hover_tile.y >= _map_size.y:
-		return {
-			"active": false,
-			"hover_tile": _vector2i_payload(_hover_tile),
-			"focus_layout": {},
-		}
-	return {
-		"active": true,
-		"hover_tile": _vector2i_payload(_hover_tile),
-		"focus_layout": validation_tile_focus_layout(_hover_tile),
-	}
-
-func validation_hover_tooltip_card(for_text: String) -> Dictionary:
-	var profile := _hover_tooltip_visual_profile(for_text).duplicate(true)
-	profile["panel_color"] = _color_payload(profile.get("panel_color", HOVER_TOOLTIP_PANEL_COLOR))
-	profile["border_color"] = _color_payload(profile.get("border_color", HOVER_TOOLTIP_BORDER_COLOR))
-	profile["text_color"] = _color_payload(profile.get("text_color", HOVER_TOOLTIP_TEXT_COLOR))
-	profile["shadow_color"] = _color_payload(profile.get("shadow_color", HOVER_TOOLTIP_SHADOW_COLOR))
-	profile["shadow_offset"] = _vector2_payload(profile.get("shadow_offset", HOVER_TOOLTIP_SHADOW_OFFSET))
-	var card := _build_hover_tooltip_card(for_text)
-	var margin := card.get_node_or_null("CardMargin") as MarginContainer
-	var label := card.get_node_or_null("CardMargin/CardText") as Label
-	var panel_style := card.get_theme_stylebox("panel") as StyleBoxFlat
-	var result := {
-		"profile": profile,
-		"card_name": String(card.name),
-		"card_mouse_filter": card.mouse_filter,
-		"card_minimum_size": _vector2_payload(card.custom_minimum_size),
-		"margin_name": String(margin.name) if margin != null else "",
-		"margin_mouse_filter": margin.mouse_filter if margin != null else -1,
-		"margins": {
-			"left": margin.get_theme_constant("margin_left") if margin != null else -1,
-			"right": margin.get_theme_constant("margin_right") if margin != null else -1,
-			"top": margin.get_theme_constant("margin_top") if margin != null else -1,
-			"bottom": margin.get_theme_constant("margin_bottom") if margin != null else -1,
-		},
-		"label_name": String(label.name) if label != null else "",
-		"label_mouse_filter": label.mouse_filter if label != null else -1,
-		"label_minimum_size": _vector2_payload(label.custom_minimum_size) if label != null else {},
-		"label_autowrap_mode": label.autowrap_mode if label != null else -1,
-		"label_overrun_behavior": label.text_overrun_behavior if label != null else -1,
-		"label_max_lines": label.max_lines_visible if label != null else -1,
-		"label_text": label.text if label != null else "",
-		"panel_style": {
-			"panel_color": _color_payload(panel_style.bg_color) if panel_style != null else {},
-			"border_color": _color_payload(panel_style.border_color) if panel_style != null else {},
-			"border_width": panel_style.border_width_left if panel_style != null else -1,
-			"corner_radius": panel_style.corner_radius_top_left if panel_style != null else -1,
-			"shadow_color": _color_payload(panel_style.shadow_color) if panel_style != null else {},
-			"shadow_size": panel_style.shadow_size if panel_style != null else -1,
-			"shadow_offset": _vector2_payload(panel_style.shadow_offset) if panel_style != null else {},
-		},
-	}
-	card.free()
-	return result
-
-func validation_enemy_commander_presentation_profiles() -> Array:
-	var profiles := []
-	if _session == null:
-		return profiles
-	for encounter_value in _session.overworld.get("encounters", []):
-		if not (encounter_value is Dictionary):
-			continue
-		var encounter: Dictionary = encounter_value
-		if String(encounter.get("spawned_by_faction_id", "")).strip_edges() == "":
-			continue
-		var tile := Vector2i(int(encounter.get("x", -1)), int(encounter.get("y", -1)))
-		if not _encounters_by_tile.has(_tile_key(tile)):
-			continue
-		profiles.append(_enemy_commander_presentation_payload(encounter))
-	return profiles
 
 func validation_encounter_presentation_payload(encounter: Dictionary) -> Dictionary:
 	return _enemy_commander_presentation_payload(encounter)
@@ -10771,33 +10407,6 @@ func _homm3_terrain_selection_payload(tile: Vector2i, terrain_id: String) -> Dic
 		"relation": relation,
 	}
 
-func _homm3_bridge_mask_lookup(family: Dictionary, bridge_family: String) -> Dictionary:
-	if not _homm3_family_uses_generic_land_edge_masks(family):
-		return {}
-	var fallback = family.get("bridge_mask_lookup", {})
-	var result: Dictionary = fallback.duplicate(true) if fallback is Dictionary else {}
-	var lookups = family.get("bridge_family_mask_lookups", {})
-	if lookups is Dictionary and lookups.has(bridge_family):
-		var family_lookup = lookups.get(bridge_family, {})
-		if family_lookup is Dictionary:
-			for key in family_lookup.keys():
-				result[key] = family_lookup.get(key)
-	return result
-
-func _homm3_lookup_entry(lookup, mask_key: String) -> Dictionary:
-	if not (lookup is Dictionary) or not lookup.has(mask_key):
-		return {}
-	var value = lookup.get(mask_key)
-	if value is Dictionary:
-		var entry: Dictionary = value
-		return {
-			"frame": String(entry.get("frame", "")).strip_edges(),
-			"flip_h": bool(entry.get("flip_h", false)),
-			"flip_v": bool(entry.get("flip_v", false)),
-			"lookup_model": String(entry.get("lookup_model", "single_frame_with_axis_flips")),
-		}
-	return {"frame": String(value).strip_edges()}
-
 func _homm3_flip_key(flip_h: bool, flip_v: bool) -> String:
 	if flip_h and flip_v:
 		return "HV"
@@ -11168,9 +10777,6 @@ func _terrain_art_texture_for_entry(entry: Dictionary):
 func _terrain_transition_priority(terrain_id: String) -> int:
 	var style := _terrain_style(terrain_id)
 	return int(style.get("transition_priority", 0))
-
-func _terrain_transition_edge_mask(tile: Vector2i) -> String:
-	return String(_terrain_transition_payload(tile).get("edge_mask", ""))
 
 func _terrain_transition_payload(tile: Vector2i) -> Dictionary:
 	var terrain := _terrain_at(tile)

@@ -2512,69 +2512,6 @@ func _claim_overworld_validation_target(overworld, target_kind: String, placemen
 		"route": route,
 	}
 
-func _clear_required_encounters_to_outcome(overworld) -> Dictionary:
-	var required_placements := _required_encounter_placements_for_resolution()
-	if required_placements.is_empty():
-		_fail("No authored encounter objectives were available for resolved-session validation.", {"scenario_id": _config.get("scenario_id", "")})
-		return {"ok": false}
-
-	var current_overworld = overworld
-	for index in range(required_placements.size()):
-		var placement_id := String(required_placements[index])
-		if _encounter_placement_resolved(placement_id):
-			continue
-		var battle_route := await _route_from_overworld_to_scene(current_overworld, "encounter", "", BATTLE_SCENE, placement_id)
-		if not bool(battle_route.get("ok", false)):
-			var blocker_route := await _clear_nearest_encounter_to_overworld(
-				current_overworld,
-				"route_blocker_before_%s" % placement_id
-			)
-			if not bool(blocker_route.get("ok", false)):
-				battle_route["blocker_route"] = blocker_route
-				if not _require(false, "Could not route from the live overworld into a required encounter objective.", battle_route):
-					return {"ok": false}
-			current_overworld = blocker_route.get("scene", current_overworld)
-			if _encounter_placement_resolved(placement_id):
-				continue
-			battle_route = await _route_from_overworld_to_scene(current_overworld, "encounter", "", BATTLE_SCENE, placement_id)
-			if not _require(bool(battle_route.get("ok", false)), "Could not route from the live overworld into a required encounter objective after clearing a reachable blocker.", battle_route):
-				return {"ok": false}
-		var battle = battle_route.get("scene", null)
-		if battle == null:
-			_fail("Required encounter route completed without a battle scene instance.", battle_route)
-			return {"ok": false}
-		await _settle_frames(6)
-		_prepare_required_encounter_battle_validation(battle, placement_id)
-
-		var battle_snapshot: Dictionary = battle.call("validation_snapshot")
-		battle_snapshot["route_history"] = battle_route.get("history", [])
-		battle_snapshot["objective_placement_id"] = placement_id
-		_capture_step("objective_battle_entered_%s" % placement_id, battle_snapshot)
-
-		var is_final_objective := _remaining_required_encounters_after(placement_id, required_placements).is_empty()
-		var destination_scene := SCENARIO_OUTCOME_SCENE if is_final_objective else OVERWORLD_SCENE
-		var resolved_route := await _play_battle_to_scene(
-			battle,
-			"objective_battle_progressed_%s" % placement_id,
-			"outcome_entered" if is_final_objective else "overworld_after_objective_%s" % placement_id,
-			destination_scene
-		)
-		if not bool(resolved_route.get("ok", false)):
-			return {"ok": false}
-
-		if is_final_objective:
-			return resolved_route
-
-		current_overworld = resolved_route.get("scene", null)
-		if current_overworld == null:
-			_fail("Required encounter resolution did not return to overworld for remaining objectives.", resolved_route)
-			return {"ok": false}
-		if not _require(_encounter_placement_resolved(placement_id), "Required encounter did not mark its authored placement resolved after battle victory.", {"placement_id": placement_id, "snapshot": resolved_route.get("snapshot", {})}):
-			return {"ok": false}
-
-	_fail("Required encounters ended without routing to the outcome shell.", {"required_placements": required_placements})
-	return {"ok": false}
-
 func _clear_required_encounters_to_overworld(overworld) -> Dictionary:
 	var required_placements := _required_encounter_placements_for_resolution()
 	if required_placements.is_empty():
@@ -2850,34 +2787,6 @@ func _encounter_route_order_score(encounter_placement: Dictionary, hero_position
 	var distance: int = abs(int(encounter_placement.get("x", 0)) - int(hero_position.get("x", 0))) + abs(int(encounter_placement.get("y", 0)) - int(hero_position.get("y", 0)))
 	return (difficulty_score * 100) + distance
 
-func _clear_nearest_encounter_to_overworld(overworld, step_prefix: String) -> Dictionary:
-	var battle_route := await _route_from_overworld_to_scene(overworld, "encounter", "", BATTLE_SCENE)
-	if not bool(battle_route.get("ok", false)):
-		return battle_route
-	var battle = battle_route.get("scene", null)
-	if battle == null:
-		return {
-			"ok": false,
-			"message": "Reachable encounter blocker route completed without a battle scene instance.",
-			"route": battle_route,
-		}
-	await _settle_frames(6)
-
-	var blocker_placement_id := _route_target_placement_id(battle_route.get("history", []))
-	var battle_snapshot: Dictionary = battle.call("validation_snapshot")
-	battle_snapshot["route_history"] = battle_route.get("history", [])
-	battle_snapshot["objective_placement_id"] = blocker_placement_id
-	_capture_step("%s_entered" % step_prefix, battle_snapshot)
-	var resolved_route := await _play_battle_to_scene(
-		battle,
-		"%s_progressed" % step_prefix,
-		"overworld_after_%s" % step_prefix,
-		OVERWORLD_SCENE
-	)
-	if bool(resolved_route.get("ok", false)):
-		resolved_route["placement_id"] = blocker_placement_id
-	return resolved_route
-
 func _required_encounter_placements_for_resolution() -> Array[String]:
 	var scenario := ContentService.get_scenario(String(_config.get("scenario_id", "")))
 	var objectives = scenario.get("objectives", {})
@@ -2915,27 +2824,11 @@ func _encounter_placements_for_victory_flag(scenario: Dictionary, flag: String) 
 			placements.append(placement_id)
 	return placements
 
-func _remaining_required_encounters_after(completed_placement_id: String, required_placements: Array[String]) -> Array[String]:
-	var remaining: Array[String] = []
-	var found_completed := false
-	for placement_id in required_placements:
-		if not found_completed:
-			found_completed = String(placement_id) == completed_placement_id
-			continue
-		if not _encounter_placement_resolved(String(placement_id)):
-			remaining.append(String(placement_id))
-	return remaining
-
 func _encounter_placement_resolved(placement_id: String) -> bool:
 	if placement_id == "" or not SessionState.has_playable_session():
 		return false
 	var resolved = SessionState.ensure_active_session().overworld.get("resolved_encounters", [])
 	return resolved is Array and placement_id in resolved
-
-func _route_target_placement_id(history_value: Variant) -> String:
-	var last_entry := _last_history_entry(history_value)
-	var target := _dictionary_value(last_entry.get("target", {}))
-	return String(target.get("placement_id", ""))
 
 func _prepare_required_encounter_battle_validation(battle, placement_id: String) -> void:
 	if battle == null:
@@ -4079,9 +3972,6 @@ func _scenario_resolution_text(scenario_id: String, status: String) -> String:
 	if objectives is Dictionary:
 		return String(objectives.get("%s_text" % status, ""))
 	return ""
-
-func _play_battle_to_overworld(battle, battle_progress_step_id: String, overworld_step_id: String) -> Dictionary:
-	return await _play_battle_to_scene(battle, battle_progress_step_id, overworld_step_id, OVERWORLD_SCENE)
 
 func _play_battle_to_scene(
 	battle,

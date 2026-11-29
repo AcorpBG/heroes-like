@@ -166,9 +166,6 @@ static func end_normalized_read_scope(session: SessionStateStoreScript.SessionDa
 static func validation_last_normalized_read_scope_cache_profile() -> Dictionary:
 	return HumanEngine.native(&"OverworldRules.validation_last_normalized_read_scope_cache_profile", [])
 
-static func normalize_overworld_state_bridge(session) -> void:
-	normalize_overworld_state(session)
-
 static func validation_pathing_profile_snapshot() -> Dictionary:
 	return HumanEngine.native(&"OverworldRules.validation_pathing_profile_snapshot", [])
 
@@ -199,33 +196,6 @@ static func is_tile_explored(session: SessionStateStoreScript.SessionData, x: in
 
 static func fog_for_level(session: SessionStateStoreScript.SessionData, level: int = -1) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.fog_for_level", [session, level])
-
-## Opens a fog read scope for one presentation pass (a map layer redraw).
-## Until the matching end call in the same frame, fog lookups for this session
-## skip the readiness check and reuse each level's grids. The grids are live
-## references, so in-place reveals still show; storing a new fog dictionary
-## drops the cache, and a scope left open past its frame is ignored.
-static func begin_fog_read_scope(session: SessionStateStoreScript.SessionData) -> void:
-	if session == null:
-		return
-	var frame := Engine.get_process_frames()
-	if _fog_read_scope_depth > 0 and _fog_read_scope_frame != frame:
-		_fog_read_scope_depth = 0
-	if _fog_read_scope_depth == 0:
-		_fog_read_scope_session_id = session.get_instance_id()
-		_fog_read_scope_frame = frame
-		_fog_read_scope_fog = null
-		_fog_read_scope_grids = {}
-	if session.get_instance_id() == _fog_read_scope_session_id:
-		_fog_read_scope_depth += 1
-
-static func end_fog_read_scope(session: SessionStateStoreScript.SessionData) -> void:
-	if session == null or _fog_read_scope_depth <= 0 or session.get_instance_id() != _fog_read_scope_session_id:
-		return
-	_fog_read_scope_depth -= 1
-	if _fog_read_scope_depth == 0:
-		_fog_read_scope_fog = null
-		_fog_read_scope_grids = {}
 
 static func _fog_grids_uncached(session: SessionStateStoreScript.SessionData, level: int) -> Array:
 	return HumanEngine.native_writing(&"OverworldRules._fog_grids_uncached", [session, level])
@@ -496,9 +466,6 @@ static func describe_resource_stockpile(resources: Variant, include_zero_rare: b
 static func describe_status(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"OverworldRules.describe_status", [session])
 
-static func describe_objective_brief(session: SessionStateStoreScript.SessionData) -> String:
-	return _describe_objective_brief_from_surface(_objective_stakes_surface(session))
-
 static func describe_objective_header_surfaces(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.describe_objective_header_surfaces", [session])
 
@@ -610,14 +577,6 @@ static func describe_event_dispatch_surfaces(session: SessionStateStoreScript.Se
 static func describe_event_feed_surface(session: SessionStateStoreScript.SessionData, last_message: String = "", turn_resolution_summary: String = "", enemy_activity_summary: String = "", enemy_activity_events_value: Variant = [], action_recap_value: Variant = {}) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.describe_event_feed_surface", [session, last_message, turn_resolution_summary, enemy_activity_summary, enemy_activity_events_value, action_recap_value])
 
-static func _event_feed_watch_line(session: SessionStateStoreScript.SessionData) -> String:
-	return _event_feed_watch_line_from_observation_context({
-		"route_pressure": describe_route_interception_surface(session),
-		"local_pressure": _local_visible_threat_summary(session, ""),
-		"management_watch": describe_management_watch(session),
-		"defense_watch": describe_defense_readiness_warnings(session, 1),
-	})
-
 static func _event_feed_watch_line_from_observation_context(observation_context: Dictionary) -> String:
 	return HumanEngine.native_writing(&"OverworldRules._event_feed_watch_line_from_observation_context", [observation_context])
 
@@ -674,9 +633,6 @@ static func _resource_site_income_cadence_label(site: Dictionary) -> String:
 static func player_daily_income(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.player_daily_income", [session])
 
-static func apply_market_cost_coverage(town: Dictionary, pool: Dictionary, cost: Variant, current_day: int = -1) -> Array:
-	return _apply_market_cost_coverage(town, pool, cost, current_day)
-
 static func town_cost_readiness(town: Dictionary, pool: Dictionary, cost: Variant, current_day: int = -1) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.town_cost_readiness", [town, pool, cost, current_day])
 
@@ -725,21 +681,6 @@ static func get_specialty_actions(session: SessionStateStoreScript.SessionData) 
 static func choose_specialty(session: SessionStateStoreScript.SessionData, specialty_id: String, hero_id: String = "") -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules.choose_specialty", [session, specialty_id, hero_id])
 
-static func _normalize_army_state(army: Dictionary) -> Dictionary:
-	var normalized_stacks := []
-	for stack in army.get("stacks", []):
-		if not (stack is Dictionary):
-			continue
-		var unit_id := String(stack.get("unit_id", ""))
-		if unit_id == "":
-			continue
-		normalized_stacks.append({"unit_id": unit_id, "count": max(0, int(stack.get("count", 0)))})
-	return {
-		"id": String(army.get("id", "")),
-		"name": String(army.get("name", "Field Army")),
-		"stacks": normalized_stacks,
-	}
-
 static func _normalize_resource_nodes(nodes: Array) -> Array:
 	return DayEngine.native(&"OverworldRules._normalize_resource_nodes", [nodes])
 
@@ -751,16 +692,6 @@ static func _find_context_resource_node(session: SessionStateStoreScript.Session
 
 static func _find_resource_node_by_placement(session: SessionStateStoreScript.SessionData, placement_id: String) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules._find_resource_node_by_placement", [session, placement_id])
-
-static func _find_active_resource_node(session: SessionStateStoreScript.SessionData) -> Dictionary:
-	var node_result := _find_resource_node_at(session)
-	if int(node_result.get("index", -1)) < 0:
-		return {"index": -1, "node": {}}
-	var node = node_result.get("node", {})
-	var site := ContentService.get_resource_site(String(node.get("site_id", "")))
-	if _resource_node_claimable_by_player(node, site, session):
-		return node_result
-	return {"index": -1, "node": {}}
 
 static func _find_active_artifact_node(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"OverworldRules._find_active_artifact_node", [session])
@@ -939,25 +870,6 @@ static func _issue_resource_site_response(session: SessionStateStoreScript.Sessi
 static func _army_strength_value(stacks: Variant) -> int:
 	return HumanEngine.native_writing(&"OverworldRules._army_strength_value", [stacks])
 
-static func _add_army_stack(stacks: Variant, unit_id: String, amount: int) -> Array:
-	var normalized := []
-	var added := false
-	if stacks is Array:
-		for stack_value in stacks:
-			if not (stack_value is Dictionary):
-				continue
-			var stack: Dictionary = stack_value.duplicate(true)
-			stack["unit_id"] = String(stack.get("unit_id", ""))
-			stack["count"] = max(0, int(stack.get("count", 0)))
-			if not added and stack["unit_id"] == unit_id:
-				stack["count"] = int(stack.get("count", 0)) + max(0, amount)
-				added = true
-			if stack["unit_id"] != "" and int(stack.get("count", 0)) > 0:
-				normalized.append(stack)
-	if not added and unit_id != "" and amount > 0:
-		normalized.append({"unit_id": unit_id, "count": amount})
-	return normalized
-
 static func _army_unit_count(stacks: Variant, unit_id: String) -> int:
 	return HumanEngine.native(&"OverworldRules._army_unit_count", [stacks, unit_id])
 
@@ -1050,14 +962,6 @@ static func _attach_post_action_recap(result: Dictionary, session: SessionStateS
 
 static func _normalize_post_action_recap(value: Variant) -> Dictionary:
 	return HumanEngine.native(&"OverworldRules._normalize_post_action_recap", [value])
-
-static func _visible_tile_count(session: SessionStateStoreScript.SessionData) -> int:
-	var fog = session.overworld.get(FOG_KEY, {})
-	return int(fog.get("visible_count", 0))
-
-static func _explored_tile_count(session: SessionStateStoreScript.SessionData) -> int:
-	var fog = session.overworld.get(FOG_KEY, {})
-	return int(fog.get("explored_count", 0))
 
 static func _finalize_action_result(session: SessionStateStoreScript.SessionData, ok: bool, base_message: String, refresh_fog: bool = true, incremental_fog: bool = false, scenario_event_facts: Dictionary = {}) -> Dictionary:
 	return DayEngine.native_writing(&"OverworldRules._finalize_action_result", [session, ok, base_message, refresh_fog, incremental_fog, scenario_event_facts])

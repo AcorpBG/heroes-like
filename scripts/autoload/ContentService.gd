@@ -156,14 +156,8 @@ func get_building(id: String) -> Dictionary:
 func get_building_art(building_id: String) -> Dictionary:
 	return get_content_by_id(BUILDING_ART_PATH, building_id)
 
-func get_resource(id: String) -> Dictionary:
-	return get_content_by_id(RESOURCES_PATH, id)
-
 func get_resource_site(id: String) -> Dictionary:
 	return get_content_by_id(RESOURCE_SITES_PATH, id)
-
-func get_biome(id: String) -> Dictionary:
-	return get_content_by_id(BIOMES_PATH, id)
 
 func get_terrain_grammar() -> Dictionary:
 	return load_json(TERRAIN_GRAMMAR_PATH)
@@ -197,12 +191,6 @@ func get_artifact(id: String) -> Dictionary:
 
 func get_spell(id: String) -> Dictionary:
 	return get_content_by_id(SPELLS_PATH, id)
-
-func get_spell_icon(spell_id: String) -> Dictionary:
-	return get_content_by_id(SPELL_ICONS_PATH, spell_id)
-
-func get_spell_school_icon(school_id: String) -> Dictionary:
-	return get_content_by_id(SPELL_SCHOOL_ICONS_PATH, school_id)
 
 func get_building_category_icon(category_id: String) -> Dictionary:
 	return get_content_by_id(BUILDING_CATEGORY_ICONS_PATH, category_id)

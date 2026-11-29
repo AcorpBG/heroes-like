@@ -97,9 +97,6 @@ func set_marks(selected: bool, legal: bool) -> void:
 	_legal = legal
 	_apply_styles()
 
-func is_marked_selected() -> bool:
-	return _selected
-
 func is_marked_legal() -> bool:
 	return _legal
 

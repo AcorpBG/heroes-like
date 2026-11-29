@@ -125,10 +125,6 @@ func request_editor_return_from_active_play() -> bool:
 	active_session = SessionStateStoreScript.new_session_data()
 	return true
 
-func consume_editor_return_session() -> SessionStateStoreScript.SessionData:
-	var snapshot := consume_editor_return_snapshot()
-	return snapshot.get("working_copy_session", null)
-
 func consume_editor_return_snapshot() -> Dictionary:
 	if not _editor_return_pending:
 		return {}
@@ -174,23 +170,8 @@ func restore_session(payload: Variant) -> SessionStateStoreScript.SessionData:
 		_clear_editor_working_copy_snapshot()
 	return active_session
 
-func duplicate_active_session() -> SessionStateStoreScript.SessionData:
-	return _normalized_session_copy(ensure_active_session().to_dict())
-
-func current_payload() -> Dictionary:
-	return ensure_active_session().to_dict()
-
-func clear_battle_state() -> void:
-	var session := ensure_active_session()
-	session.battle = {}
-	if session.game_state == "battle":
-		session.game_state = "overworld"
-
 func is_campaign_session() -> bool:
 	return normalize_launch_mode(ensure_active_session().launch_mode) == LAUNCH_MODE_CAMPAIGN
-
-func is_skirmish_session() -> bool:
-	return normalize_launch_mode(ensure_active_session().launch_mode) == LAUNCH_MODE_SKIRMISH
 
 func _normalized_session_copy(value: Variant) -> SessionStateStoreScript.SessionData:
 	var session := SessionStateStoreScript.new_session_data()

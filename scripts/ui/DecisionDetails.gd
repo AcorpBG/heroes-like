@@ -2,13 +2,6 @@ extends RefCounted
 ## Read-only decision summaries. Rule simulations operate on deep copies only.
 const Artifacts := preload("res://scripts/core/ArtifactRules.gd")
 
-static func resource_shortfall(cost: Dictionary, stock: Dictionary) -> Dictionary:
-	var missing := {}
-	for key in cost:
-		var amount := maxi(0, int(cost[key]) - int(stock.get(key, 0)))
-		if amount > 0: missing[key] = amount
-	return missing
-
 static func artifact_comparison(hero: Dictionary, artifact_id: String) -> String:
 	var baseline := hero.duplicate(true)
 	var result := Artifacts.equip_artifact(baseline.duplicate(true), artifact_id)

@@ -78,9 +78,6 @@ func emit_issue(
 func emit_error(surface: String, event: String, message: String, metadata: Dictionary = {}, session: Variant = null) -> Dictionary:
 	return emit_issue("error", surface, event, message, metadata, session)
 
-func emit_fatal(surface: String, event: String, message: String, metadata: Dictionary = {}, session: Variant = null) -> Dictionary:
-	return emit_issue("fatal", surface, event, message, metadata, session)
-
 func issue_log_snapshot() -> Dictionary:
 	return {
 		"schema": ISSUE_SCHEMA,

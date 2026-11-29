@@ -240,11 +240,6 @@ func validation_press_continue() -> Dictionary:
 	return _last_continue_result.duplicate(true)
 
 
-func validation_apply_layout_width(width: float) -> void:
-	_validation_layout_width_override = max(0.0, width)
-	_apply_responsive_layout()
-
-
 func validation_snapshot() -> Dictionary:
 	var casualties: Dictionary = _report.get("casualties", {}) if _report.get("casualties", {}) is Dictionary else {}
 	var player: Dictionary = casualties.get("player", {}) if casualties.get("player", {}) is Dictionary else {}

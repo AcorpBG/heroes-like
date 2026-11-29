@@ -281,24 +281,8 @@ static func _multiply_resource_cost(cost: Variant, multiplier: int) -> Dictionar
 static func _building_line(building_id: String, state: String, build_status: Dictionary = {}) -> String:
 	return HumanEngine.native_writing(&"TownRules._building_line", [building_id, state, build_status])
 
-static func _describe_building_names(building_ids: Variant) -> String:
-	var names := []
-	if building_ids is Array:
-		for building_id_value in building_ids:
-			var building := ContentService.get_building(String(building_id_value))
-			names.append(String(building.get("name", building_id_value)))
-	return ", ".join(names)
-
 static func _town_name(town: Dictionary) -> String:
 	return HumanEngine.native_writing(&"TownRules._town_name", [town])
-
-static func _town_identity_summary(town: Dictionary) -> String:
-	var town_template := ContentService.get_town(String(town.get("town_id", "")))
-	var summary := String(town_template.get("identity_summary", ""))
-	if summary != "":
-		return summary
-	var faction := ContentService.get_faction(String(town_template.get("faction_id", "")))
-	return String(faction.get("identity_summary", "No town identity has been authored yet."))
 
 static func _army_summary(army: Variant) -> String:
 	var stacks = army.get("stacks", []) if army is Dictionary else []

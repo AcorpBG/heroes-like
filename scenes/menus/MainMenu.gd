@@ -763,10 +763,6 @@ func _on_open_saves_pressed() -> void:
 	if _stage_dock_is_open() and _menu_tabs.current_tab == TAB_SAVES:
 		_ensure_save_browser_loaded()
 
-func _on_open_guide_pressed() -> void:
-	_select_help_topic(SettingsService.default_help_topic_id())
-	_toggle_stage_dock(TAB_GUIDE)
-
 func _on_open_settings_pressed() -> void:
 	_toggle_stage_dock(TAB_SETTINGS)
 
@@ -867,12 +863,6 @@ func _on_skirmish_selected(index: int) -> void:
 		return
 	_selected_skirmish_id = String(_skirmish_entries[index].get("scenario_id", ""))
 	_refresh_skirmish_setup()
-
-func _on_previous_skirmish_front_pressed() -> void:
-	_select_relative_skirmish_front(-1)
-
-func _on_next_skirmish_front_pressed() -> void:
-	_select_relative_skirmish_front(1)
 
 func _select_relative_skirmish_front(delta: int) -> void:
 	if delta == 0 or _skirmish_entries.is_empty() or _skirmish_list.item_count != _skirmish_entries.size():
@@ -3651,14 +3641,6 @@ func _generated_random_map_config() -> Dictionary:
 	config["seed_input"] = raw_seed
 	return config
 
-func _select_generated_picker_metadata(picker: OptionButton, metadata: String) -> bool:
-	for index in range(picker.get_item_count()):
-		if String(picker.get_item_metadata(index)) != metadata:
-			continue
-		picker.select(index)
-		return true
-	return false
-
 func _rebuild_generated_level_picker() -> void:
 	_generated_underground_toggle.clear()
 	var level_options: Array = ScenarioSelectRulesScript.random_map_player_setup_options().get("level_options", [])
@@ -5107,13 +5089,6 @@ func validation_open_contextual_guide_stage() -> void:
 func validation_select_help_topic(topic_id: String) -> void:
 	_select_help_topic(topic_id)
 
-func validation_open_credits_notices() -> void:
-	_select_help_topic("credits_notices")
-	_open_credits_notices()
-
-func validation_close_credits_notices() -> void:
-	_close_credits_notices()
-
 func validation_return_from_contextual_guide() -> void:
 	if _menu_tabs.current_tab == TAB_GUIDE:
 		_on_stage_help_pressed()
@@ -5246,30 +5221,12 @@ func validation_set_generated_seed(seed: String) -> bool:
 	_on_generated_seed_changed(seed)
 	return _generated_seed == seed.strip_edges()
 
-func validation_select_generated_template(template_id: String) -> bool:
-	for index in range(_generated_template_picker.get_item_count()):
-		if String(_generated_template_picker.get_item_metadata(index)) != template_id:
-			continue
-		_generated_template_picker.select(index)
-		_on_generated_template_selected(index)
-		return true
-	return false
-
 func validation_select_generated_size_class(size_class_id: String) -> bool:
 	for index in range(_generated_size_picker.get_item_count()):
 		if String(_generated_size_picker.get_item_metadata(index)) != size_class_id:
 			continue
 		_generated_size_picker.select(index)
 		_on_generated_size_selected(index)
-		return true
-	return false
-
-func validation_select_generated_profile(profile_id: String) -> bool:
-	for index in range(_generated_profile_picker.get_item_count()):
-		if String(_generated_profile_picker.get_item_metadata(index)) != profile_id:
-			continue
-		_generated_profile_picker.select(index)
-		_on_generated_profile_selected(index)
 		return true
 	return false
 
@@ -5471,12 +5428,6 @@ func validation_revert_display_change(reason: String = "validation_canceled") ->
 		"status": _settings_restore_status,
 	}
 
-func validation_set_vsync(enabled: bool) -> bool:
-	validation_open_settings_stage()
-	_vsync_toggle.set_pressed_no_signal(enabled)
-	_on_vsync_toggled(enabled)
-	return SettingsService.vsync_enabled() == enabled
-
 func validation_select_render_quality(quality_id: String) -> bool:
 	validation_open_settings_stage()
 	for index in range(_render_quality_picker.get_item_count()):
@@ -5525,22 +5476,6 @@ func validation_set_reduced_repetitive_sounds(enabled: bool) -> bool:
 	_on_reduce_repetitive_sounds_toggled(enabled)
 	return SettingsService.reduced_repetitive_sounds_enabled() == enabled
 
-func validation_reveal_reduced_flashes() -> void:
-	validation_open_settings_stage()
-	_settings_scroll.ensure_control_visible(_reduce_flashes_toggle)
-
-func validation_reveal_reduced_repetitive_sounds() -> void:
-	validation_open_settings_stage()
-	_settings_scroll.ensure_control_visible(_reduce_repetitive_sounds_toggle)
-
-func validation_reveal_support_bundle() -> void:
-	validation_open_settings_stage()
-	_settings_scroll.ensure_control_visible(_export_support_bundle_button)
-
-func validation_reveal_restore_settings_defaults() -> void:
-	validation_open_settings_stage()
-	_settings_scroll.ensure_control_visible(_restore_settings_defaults_button)
-
 func _settings_control_visible(control: Control) -> bool:
 	if control == null or not control.is_visible_in_tree():
 		return false
@@ -5554,26 +5489,6 @@ func validation_select_color_cue_mode(mode_id: String) -> bool:
 		_color_cue_picker.select(index)
 		_on_color_cue_selected(index)
 		return SettingsService.color_cue_mode_id() == mode_id
-	return false
-
-func validation_select_frame_rate_limit(value: int) -> bool:
-	validation_open_settings_stage()
-	for index in range(_frame_rate_picker.get_item_count()):
-		if int(_frame_rate_picker.get_item_metadata(index)) != value:
-			continue
-		_frame_rate_picker.select(index)
-		_on_frame_rate_selected(index)
-		return SettingsService.frame_rate_limit() == value
-	return false
-
-func validation_select_battle_playback_speed(speed_id: String) -> bool:
-	validation_open_settings_stage()
-	for index in range(_battle_playback_speed_picker.get_item_count()):
-		if String(_battle_playback_speed_picker.get_item_metadata(index)) != speed_id:
-			continue
-		_battle_playback_speed_picker.select(index)
-		_on_battle_playback_speed_selected(index)
-		return SettingsService.battle_playback_speed_id() == speed_id
 	return false
 
 func validation_select_keyboard_navigation_layout(layout_id: String) -> bool:

@@ -3833,19 +3833,6 @@ func validation_snapshot() -> Dictionary:
 	}
 
 
-## The details card: whether it shows, what for, where, and what it says.
-func validation_details_card() -> Dictionary:
-	return {
-		"visible": _details_card.visible,
-		"kind": _details_kind,
-		"id": _details_id,
-		"rect": Rect2(_details_card.position, _details_card.size),
-		"anchor": _details_anchor,
-		"shown": _details_card.shown.duplicate(true),
-		"board_subject": _battle_board_view.details_subject(),
-	}
-
-
 ## Where the HUD sits and what it shows: rects in this control's space, what
 ## is visible, what spills out of the window and what overlaps.
 func validation_hud_snapshot() -> Dictionary:
@@ -3999,20 +3986,12 @@ func validation_press_continue() -> Dictionary:
 	return _last_continue_result.duplicate(true)
 
 
-func validation_begin_spell_targeting(spell_id: String) -> Dictionary:
-	return _begin_spell_targeting(spell_id)
-
-
 func validation_set_battle_presentation_speed(speed: String) -> Dictionary:
 	return _set_battle_presentation_speed(speed)
 
 
 func validation_request_quick_resolve_confirmation() -> Dictionary:
 	return _on_quick_resolve_pressed()
-
-
-func validation_cancel_quick_resolve_confirmation() -> Dictionary:
-	return _on_quick_resolve_canceled()
 
 
 func validation_confirm_quick_resolve_confirmation() -> Dictionary:
@@ -4258,18 +4237,6 @@ func validation_confirm_withdrawal() -> Dictionary:
 	return _on_withdrawal_confirmation_confirmed()
 
 
-func validation_perform_board_stack_click(battle_id: String) -> Dictionary:
-	if _session.battle.is_empty():
-		return {"ok": false, "action": "", "target_battle_id": battle_id, "message": "No active battle is loaded for validation.", "state": "invalid"}
-	return _on_board_stack_focus_requested(battle_id)
-
-
-func validation_perform_board_hex_click(q: int, r: int) -> Dictionary:
-	if _session.battle.is_empty():
-		return {"ok": false, "action": "", "q": q, "r": r, "message": "No active battle is loaded for validation.", "state": "invalid"}
-	return _on_board_hex_destination_requested(q, r)
-
-
 func _action_validation_response(action_id: String, result: Dictionary, routed: bool) -> Dictionary:
 	var selected_after := {}
 	var selected_legality := {}
@@ -4345,35 +4312,6 @@ func _duplicate_action_array(actions: Variant) -> Array:
 		if action is Dictionary:
 			duplicated.append(action.duplicate(true))
 	return duplicated
-
-
-func validation_cycle_target(direction: int) -> Dictionary:
-	if _session.battle.is_empty():
-		return {"ok": false, "action": "cycle_target", "message": "No active battle is loaded for validation.", "state": "invalid"}
-	var selected_before := String(BattleRules.get_selected_target(_session.battle).get("battle_id", ""))
-	var continuity_before := BattleRules.selected_target_continuity_context(_session.battle)
-	BattleRules.cycle_target(_session, direction)
-	_refresh()
-	var selected_after := BattleRules.get_selected_target(_session.battle)
-	var continuity_after := BattleRules.selected_target_continuity_context(_session.battle)
-	var closing_after := BattleRules.selected_target_closing_context(_session.battle)
-	return {
-		"ok": true,
-		"action": "cycle_target",
-		"direction": direction,
-		"selected_target_before": selected_before,
-		"selected_target_after": String(selected_after.get("battle_id", "")),
-		"selected_target_continuity_before": continuity_before.duplicate(true),
-		"selected_target_continuity_context": continuity_after.duplicate(true),
-		"selected_target_preserved_setup": not continuity_after.is_empty(),
-		"selected_target_closing_context": closing_after.duplicate(true),
-		"selected_target_closing_on_target": not closing_after.is_empty(),
-		"action_guidance": BattleRules.describe_action_surface(_session),
-		"target_context": BattleRules.describe_target_context(_session),
-		"battle_board": _validation_battle_board_summary(),
-		"state": "continue",
-		"message": "Target focus cycled.",
-	}
 
 
 func validation_set_support_spell_priority(enabled: bool) -> bool:

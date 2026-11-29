@@ -102,12 +102,6 @@ func is_covering() -> bool:
 	return _state != STATE_IDLE
 
 
-func validation_set_mode(mode: String) -> void:
-	_forced_mode = mode if mode in ["enabled", "disabled"] else ""
-	if _forced_mode == "disabled":
-		cancel()
-
-
 func validation_snapshot() -> Dictionary:
 	return {
 		"state": _state,

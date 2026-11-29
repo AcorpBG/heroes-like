@@ -233,19 +233,6 @@ static func primary_hero_from_overworld(overworld_state: Variant, primary_hero_i
 			return hero
 	return {}
 
-static func active_hero_from_overworld(overworld_state: Variant) -> Dictionary:
-	if overworld_state is Dictionary:
-		var active_hero_id := String(overworld_state.get("active_hero_id", ""))
-		var player_heroes = overworld_state.get("player_heroes", [])
-		if player_heroes is Array:
-			for hero in player_heroes:
-				if hero is Dictionary and String(hero.get("id", "")) == active_hero_id:
-					return hero
-		var hero = overworld_state.get("hero", {})
-		if hero is Dictionary:
-			return hero
-	return {}
-
 static func hero_positions(session: SessionStateStoreScript.SessionData) -> Array:
 	return HumanEngine.native_writing(&"HeroCommandRules.hero_positions", [session])
 

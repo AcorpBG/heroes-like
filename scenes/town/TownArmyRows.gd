@@ -164,24 +164,6 @@ func validation_snapshot() -> Dictionary:
 		"visible": is_visible_in_tree(),
 	}
 
-func validation_press_slot(side: String, slot_index: int, shift: bool = false) -> void:
-	var cells: Array = _cells.get(side, [])
-	if slot_index >= 0 and slot_index < cells.size():
-		press_cell(cells[slot_index], shift)
-
-func validation_press_portrait(side: String, double_click: bool = false) -> void:
-	_portrait_pressed(side, double_click)
-
-func validation_confirm_split(count: int) -> void:
-	_split_slider.value = count
-	_confirm_split()
-
-func validation_press_trade() -> bool:
-	if _trade == null or not _trade.visible:
-		return false
-	hero_trade_requested.emit()
-	return true
-
 # --- HeroExchangeSlot owner protocol ----------------------------------------
 
 func press_cell(cell, shift: bool) -> void:

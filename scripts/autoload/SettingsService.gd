@@ -505,17 +505,6 @@ func build_battle_camera_shake_options() -> Array:
 		})
 	return options
 
-func build_battle_hex_grid_options() -> Array:
-	var selected_mode := battle_hex_grid_mode_id()
-	var options := []
-	for option in BATTLE_HEX_GRID_OPTIONS:
-		options.append({
-			"id": String(option.get("id", BATTLE_HEX_GRID_FULL)),
-			"label": String(option.get("label", "Full")),
-			"selected": String(option.get("id", BATTLE_HEX_GRID_FULL)) == selected_mode,
-		})
-	return options
-
 func build_battle_playback_speed_options() -> Array:
 	var selected_speed := battle_playback_speed_id()
 	var options := []
@@ -1060,9 +1049,6 @@ func reset_hero_movement_bindings() -> Dictionary:
 	ensure_settings()
 	settings["gameplay"]["hero_movement_bindings"] = {}
 	return _commit_settings(SETTINGS_APPLY_INPUT)
-
-func set_large_ui_text_enabled(enabled: bool) -> Dictionary:
-	return set_ui_scale_percent(115 if enabled else 100)
 
 func set_ui_scale_percent(value: int) -> Dictionary:
 	ensure_settings()

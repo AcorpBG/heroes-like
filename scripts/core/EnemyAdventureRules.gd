@@ -325,8 +325,3 @@ static func _resource_interaction_tile(node: Dictionary) -> Vector2i:
 			int(visit_tile.get("y", node.get("y", 0)))
 		)
 	return Vector2i(int(node.get("x", 0)), int(node.get("y", 0)))
-
-static func clear_path_caches() -> void:
-	_path_distance_surface_cache.clear()
-	_native_navigation_surface_cache.clear()
-	_enemy_turn_terrain_surfaces.clear()

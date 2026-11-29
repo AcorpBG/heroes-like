@@ -5613,9 +5613,6 @@ func _current_context_actions() -> Array:
 	_debug_phase_end("context_actions_computation", context_actions_started_usec, {"cached": false, "action_count": actions.size()})
 	return actions
 
-func _build_selected_route_context_actions() -> Array:
-	return _selected_route_destination_actions()
-
 func _first_enabled_action(actions: Array) -> Dictionary:
 	for action_value in actions:
 		if not (action_value is Dictionary):
@@ -5742,12 +5739,6 @@ func _cached_hero_actions() -> Array:
 		"action_count": _hero_actions_cache.size(),
 	}
 	return _hero_actions_cache
-
-func _invalidate_hero_actions_cache(reason: String = "") -> void:
-	_hero_actions_cache.clear()
-	_hero_actions_cache_signature = ""
-	if reason != "":
-		_validation_profile["last_hero_actions_cache"] = {"status": "invalidated", "reason": reason}
 
 func _hero_actions_state_signature() -> String:
 	if _session == null:
@@ -6521,36 +6512,6 @@ func _active_site_order_next_step(action_id: String, label: String) -> String:
 			return "Dispatch the response order, then watch the route and end-turn forecast."
 		_:
 			return "Commit the current-tile order before ending the day."
-
-func _selected_tile_movement_action() -> Dictionary:
-	if not _tile_in_bounds(_selected_tile):
-		return {}
-	if OverworldRules.hero_route_tile_blocked(_session, _selected_tile.x, _selected_tile.y) and not OverworldRules.hero_route_destination(_session, _selected_tile.x, _selected_tile.y):
-		return {}
-
-	var hero_pos = OverworldRules.hero_position(_session)
-	if _is_adjacent_move_target(hero_pos, _selected_tile):
-		var route_decision := _selected_route_decision_surface()
-		return {
-			"id": "march_selected",
-			"label": _selected_tile_order_label(true),
-			"summary": _selected_tile_order_summary(true),
-			"route_decision": route_decision,
-		}
-
-	var route = _selected_route()
-	if route.size() > 1:
-		var route_decision := _selected_route_decision_surface()
-		return {
-			"id": "advance_route",
-			"label": _selected_tile_order_label(false),
-			"summary": "%s %s" % [
-				_selected_tile_order_summary(false),
-				_route_decision_tooltip(route_decision),
-			],
-			"route_decision": route_decision,
-		}
-	return {}
 
 func _selected_route_destination_actions() -> Array:
 	if not _viewing_hero_level():
@@ -9109,10 +9070,6 @@ func _tile_visibility_tooltip(tile: Vector2i, _prefix: String) -> String:
 		_map_view.hover_card_hint = card
 	return String(card.text)
 
-func _selected_route() -> Array:
-	var route_state := _ensure_selected_route_state("shell")
-	return route_state.get("route_tiles", []) if route_state.get("route_tiles", []) is Array else []
-
 func _selected_route_cache_for_map_view() -> Dictionary:
 	# The map view only reads this state and copies what it keeps, so hand it
 	# over without a deep copy of the route and preview.
@@ -9330,76 +9287,6 @@ func _selected_route_session_signature() -> String:
 	if generated_identity is Dictionary:
 		identity.append(String(generated_identity.get("materialized_map_signature", "")))
 	return "session:%s" % "|".join(identity)
-
-func _selected_route_map_signature() -> String:
-	_profile_add("selected_route_broad_map_signature_calls", 1)
-	if _refresh_cache.has("selected_route_map_signature"):
-		return String(_refresh_cache["selected_route_map_signature"])
-	var signature := int(2166136261)
-	signature = int(((signature * 16777619) + _map_size.x + 1013904223) & 0x7fffffff)
-	signature = int(((signature * 16777619) + _map_size.y + 1013904223) & 0x7fffffff)
-	signature = int(((signature * 16777619) + _map_data.size() + 1013904223) & 0x7fffffff)
-	for row in _map_data:
-		signature = int(((signature * 16777619) + hash(var_to_str(row)) + 1013904223) & 0x7fffffff)
-	var result := "map:%d" % signature
-	_refresh_cache["selected_route_map_signature"] = result
-	return result
-
-func _selected_route_topology_signature() -> String:
-	_profile_add("selected_route_broad_topology_signature_calls", 1)
-	if _session == null:
-		return "topology:null"
-	if _refresh_cache.has("selected_route_topology_signature"):
-		return String(_refresh_cache["selected_route_topology_signature"])
-	var overworld := _session.overworld
-	var signature := int(2166136261)
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("towns", []), ["placement_id", "town_id", "owner", "garrison", "front_state", "occupation_state"]))
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("resource_nodes", []), [
-		"placement_id",
-		"site_id",
-		"object_id",
-		"collected",
-		"collected_by_faction_id",
-		"body_tiles",
-		"visit_tile",
-		"interaction_tiles",
-		"response_until_day",
-		"response_commander_id",
-		"delivery_target_kind",
-		"delivery_target_id",
-		"delivery_arrival_day",
-		"delivery_manifest",
-	]))
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("artifact_nodes", []), ["placement_id", "artifact_id", "collected", "collected_by_faction_id"]))
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("encounters", []), ["placement_id", "encounter_id", "id", "resolved", "spawned_by_faction_id", "enemy_commander_state", "army"]))
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("resolved_encounters", []), ["placement_id", "encounter_id", "id"]))
-	signature = _combine_selected_route_signature(signature, _route_array_signature(overworld.get("player_heroes", []), ["id", "is_active", "is_primary"]))
-	var result := "topology:%d" % signature
-	_refresh_cache["selected_route_topology_signature"] = result
-	return result
-
-func _route_array_signature(values: Variant, fields: Array) -> int:
-	if not (values is Array):
-		return hash(typeof(values))
-	var signature := int(2166136261)
-	signature = _combine_selected_route_signature(signature, values.size())
-	for value in values:
-		if not (value is Dictionary):
-			signature = _combine_selected_route_signature(signature, hash(var_to_str(value)))
-			continue
-		var entry: Dictionary = value
-		var position = entry.get("position", {})
-		var x = int(entry.get("x", position.get("x", -1) if position is Dictionary else -1))
-		var y = int(entry.get("y", position.get("y", -1) if position is Dictionary else -1))
-		signature = _combine_selected_route_signature(signature, x)
-		signature = _combine_selected_route_signature(signature, y)
-		signature = _combine_selected_route_signature(signature, LevelRules.level_of(entry))
-		for field in fields:
-			signature = _combine_selected_route_signature(signature, hash(str(entry.get(str(field), ""))))
-	return signature
-
-func _combine_selected_route_signature(signature: int, value: int) -> int:
-	return int(((signature * 16777619) + value + 1013904223) & 0x7fffffff)
 
 func _build_path(start: Vector2i, goal: Vector2i) -> Array:
 	if not _viewing_hero_level():
@@ -9711,14 +9598,6 @@ func _resource_node_route_tile(node: Dictionary, fallback: Vector2i) -> Vector2i
 	})
 	return fallback
 
-func _resource_node_matches_interaction_tile(node: Dictionary, tile: Vector2i) -> bool:
-	var surface := _resource_node_pathing_surface(node)
-	var interaction_tiles: Array = surface.get("interaction_tiles", []) if surface.get("interaction_tiles", []) is Array else []
-	for value in interaction_tiles:
-		if value is Dictionary and int(value.get("x", -999)) == tile.x and int(value.get("y", -999)) == tile.y:
-			return true
-	return false
-
 func _resource_node_contains_visual_tile(node: Dictionary, tile: Vector2i) -> bool:
 	var surface := _resource_node_pathing_surface(node)
 	var footprint: Dictionary = surface.get("footprint", {}) if surface.get("footprint", {}) is Dictionary else {}
@@ -9822,33 +9701,6 @@ func _terrain_name_at(x: int, y: int) -> String:
 		_:
 			var terrain = String(row[x])
 			return terrain.capitalize() if terrain != "" else "Open ground"
-
-func _terrain_memory_label(x: int, y: int) -> String:
-	if OverworldRules.tile_is_blocked(_session, x, y):
-		return "~"
-	match _terrain_name_at(x, y):
-		"Forest":
-			return "F"
-		"Grassland":
-			return "."
-		"Sea":
-			return "~"
-		_:
-			var terrain = _terrain_name_at(x, y)
-			return terrain.left(1).capitalize() if terrain != "" else "."
-
-func _memory_cell_color(x: int, y: int) -> Color:
-	if OverworldRules.tile_is_blocked(_session, x, y):
-		return Color(0.14, 0.20, 0.26, 1.0)
-	match _terrain_name_at(x, y):
-		"Forest":
-			return Color(0.16, 0.22, 0.16, 1.0)
-		"Grassland":
-			return Color(0.20, 0.25, 0.18, 1.0)
-		"Sea":
-			return Color(0.12, 0.16, 0.22, 1.0)
-		_:
-			return Color(0.18, 0.19, 0.20, 1.0)
 
 func _tile_key(tile: Vector2i) -> String:
 	return "%d,%d" % [tile.x, tile.y]
@@ -10793,9 +10645,6 @@ func validation_set_overworld_profile_log_enabled(enabled: bool, clear_existing:
 func validation_clear_overworld_profile_log() -> Dictionary:
 	return _profile_log_clear()
 
-func validation_overworld_profile_log_path() -> String:
-	return OVERWORLD_PROFILE_LOG_PATH
-
 func validation_overworld_profile_log_snapshot() -> Dictionary:
 	return {
 		"enabled": _profile_log_enabled,
@@ -11079,12 +10928,6 @@ func validation_command_roster_snapshot() -> Dictionary:
 		"overflow_available": scroll_overflow,
 	}
 
-func validation_scroll_command_roster_to_end() -> Dictionary:
-	var vertical_bar := _roster_scroll.get_v_scroll_bar()
-	if vertical_bar != null:
-		_roster_scroll.scroll_vertical = int(maxf(0.0, vertical_bar.max_value - vertical_bar.page))
-	return validation_command_roster_snapshot()
-
 func _validation_roster_entries(container: Container) -> Array:
 	var entries := []
 	for child in container.get_children():
@@ -11316,13 +11159,6 @@ func _validation_rendezvous_surface() -> Dictionary:
 		"exchange_partner_id": _hero_exchange_partner_id if exchange_open else "",
 		"exchange": _hero_exchange.validation_snapshot() if exchange_open else {},
 	}
-
-func validation_open_hero_exchange(partner_id: String = "") -> Dictionary:
-	_open_hero_exchange(partner_id)
-	return _validation_rendezvous_surface()
-
-func validation_hero_exchange() -> Control:
-	return _hero_exchange if is_instance_valid(_hero_exchange) else null
 
 func validation_select_tile(x: int, y: int) -> Dictionary:
 	var handler_started_usec := Time.get_ticks_usec()
@@ -11619,9 +11455,6 @@ func validation_save_to_selected_slot() -> Dictionary:
 	}, true)
 	return result
 
-func validation_request_pending_battle_entry() -> Dictionary:
-	return _handle_session_resolution()
-
 func validation_reset_battle_entry_state() -> Dictionary:
 	_last_battle_entry_result = {}
 	_last_battle_entry_resolution_result = {}
@@ -11646,21 +11479,8 @@ func validation_battle_entry_snapshot() -> Dictionary:
 		"game_state": _session.game_state,
 	}
 
-## Reports opt in to the battle approach march in headless runs.
-func validation_set_battle_approach_presentation_enabled(enabled: bool) -> void:
-	_validation_battle_approach_presentation_mode = "enabled" if enabled else "disabled"
-
 func validation_battle_approach_pending() -> bool:
 	return not _battle_approach.is_empty()
-
-func validation_battle_approach_snapshot() -> Dictionary:
-	return {
-		"pending": not _battle_approach.is_empty(),
-		"active": _battle_approach.duplicate(true),
-		"last": _last_battle_approach.duplicate(true),
-		"input_blocker_visible": _battle_approach_input_blocker != null and _battle_approach_input_blocker.visible,
-		"movement_blocked_reason": _overworld_gameplay_movement_blocked_reason(),
-	}
 
 func validation_request_manual_save() -> Dictionary:
 	_on_save_pressed(true)
@@ -11848,43 +11668,6 @@ func validation_cast_overworld_spell(spell_id: String) -> Dictionary:
 		"mana_after": mana_after,
 		"scenario_status": _session.scenario_status,
 		"message": _last_message,
-		"action_feedback": _validation_action_feedback(),
-		"post_action_recap": _last_action_recap.duplicate(true),
-	}
-
-func validation_perform_specialty_action(action_id: String) -> Dictionary:
-	var action_ids := []
-	for action in _cached_specialty_actions():
-		if not (action is Dictionary):
-			continue
-		action_ids.append(String(action.get("id", "")))
-	if action_id not in action_ids:
-		return {
-			"ok": false,
-			"action_id": action_id,
-			"specialty_action_ids": action_ids,
-			"message": "The requested specialty action is not available on the live overworld shell.",
-		}
-	var before_state := {
-		"specialties": _validation_string_array(_session.overworld.get("hero", {}).get("specialties", [])),
-		"pending_specialty_choices": _duplicate_array(_session.overworld.get("hero", {}).get("pending_specialty_choices", [])),
-	}
-	_on_specialty_action_pressed(action_id)
-	var after_state := {
-		"specialties": _validation_string_array(_session.overworld.get("hero", {}).get("specialties", [])),
-		"pending_specialty_choices": _duplicate_array(_session.overworld.get("hero", {}).get("pending_specialty_choices", [])),
-	}
-	var changed := JSON.stringify(before_state) != JSON.stringify(after_state)
-	return {
-		"ok": changed,
-		"action_id": action_id,
-		"specialty_action_ids": action_ids,
-		"state_changed": changed,
-		"before": before_state,
-		"after": after_state,
-		"message": _last_message,
-		"specialty_text": OverworldRules.describe_specialties(_session),
-		"specialty_actions": _validation_specialty_action_payloads(),
 		"action_feedback": _validation_action_feedback(),
 		"post_action_recap": _last_action_recap.duplicate(true),
 	}

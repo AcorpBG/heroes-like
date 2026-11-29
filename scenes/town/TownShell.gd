@@ -784,13 +784,6 @@ func _restore_town_catalog_focus(focus_target: Control) -> void:
 	if focus_target != null and is_instance_valid(focus_target) and focus_target.is_visible_in_tree() and not _town_catalog_is_open():
 		focus_target.grab_focus()
 
-func _on_build_action_pressed(action_id: String) -> void:
-	_select_build_action("build:%s" % action_id)
-
-func _preview_construction(building_id: String) -> void:
-	if _construction_screen_is_open():
-		_town_stage_view.set_construction_preview(building_id)
-
 func _on_town_orders_toggle_pressed() -> void:
 	if not _narrow_layout_active:
 		return
@@ -1659,14 +1652,6 @@ func _refresh(first_render_minimal: bool = false) -> void:
 	buckets["rules_read_cache_entries"] = float(rules_read_cache.get("entries", 0))
 	ProfileLogScript.emit_general("town", "refresh", "town_refresh", ProfileLogScript.elapsed_ms(profile_started), buckets, _town_profile_metadata(false), _session)
 	call_deferred("_configure_town_keyboard_focus", false)
-
-func _complete_town_first_render_full_refresh() -> void:
-	if not is_inside_tree():
-		return
-	await get_tree().process_frame
-	if not is_inside_tree() or _session == null:
-		return
-	_refresh(true)
 
 func _on_management_tab_changed(tab: int) -> void:
 	if _session == null:
@@ -2546,9 +2531,6 @@ func _cached_next_town_action_line(
 			]
 	return fallback if fallback != "" else "Leave town; no production order is open."
 
-func _resource_ledger_tooltip_text(build_actions_override: Variant = null, recruit_actions_override: Variant = null) -> String:
-	return _resource_ledger_tooltip_text_from_surface(_economy_readability_surface(build_actions_override, recruit_actions_override))
-
 func _resource_ledger_tooltip_text_from_surface(economy_plan: Dictionary) -> String:
 	return _join_tooltip_sections([
 		"Resource Ledger\nFull stockpile: %s" % OverworldRules.describe_resource_stockpile(
@@ -3191,15 +3173,6 @@ func _hero_state_cache_signature(hero: Dictionary) -> String:
 	parts.append("specialties=%s" % _string_array_signature(hero.get("specialties", [])))
 	parts.append("pending_specialties=%s" % _scalar_array_signature(hero.get("pending_specialty_choices", [])))
 	parts.append("artifacts=%s" % _artifact_state_signature(hero.get("artifacts", {})))
-	return ",".join(parts)
-
-func _town_action_recap_cache_signature() -> String:
-	var parts := []
-	parts.append("msg=%d" % String(_last_message).hash())
-	parts.append("active=%d" % (1 if bool(_last_action_recap.get("active", false)) else 0))
-	parts.append("kind=%s" % _signature_token(_last_action_recap.get("kind", "")))
-	parts.append("action=%s" % _signature_token(_last_action_recap.get("action_id", "")))
-	parts.append("text=%d" % String(_last_action_recap.get("text", "")).hash())
 	return ",".join(parts)
 
 func _compact_local_state_signature(value: Variant) -> String:
@@ -4298,17 +4271,6 @@ func _catalog_rows_are_complete(rows: Variant, identity_key: String) -> bool:
 			return false
 	return true
 
-func _catalog_panel_tone(status: String) -> String:
-	match status:
-		"Ready":
-			return "green"
-		"Built":
-			return "gold"
-		"Trade":
-			return "teal"
-		_:
-			return "ink"
-
 func _ensure_selected_build_action(actions: Array) -> void:
 	if not _build_action_for_id(_selected_build_action_id, actions).is_empty():
 		return
@@ -4597,25 +4559,6 @@ func _artifact_set_insignia_texture(insignia: Dictionary) -> Texture2D:
 	texture.atlas = atlas
 	texture.region = rect
 	return texture
-
-func validation_artifact_set_insignia_rows() -> Array:
-	var rows: Array = []
-	for child in _artifact_actions.get_children():
-		if not child.has_meta("artifact_set_id"):
-			continue
-		var icon := child.get_node_or_null("SetInsignia") as TextureRect
-		var label := child.get_node_or_null("SetProgress") as Label
-		var atlas_texture := icon.texture as AtlasTexture if icon != null else null
-		rows.append({
-			"set_id": String(child.get_meta("artifact_set_id", "")),
-			"complete": bool(child.get_meta("artifact_set_complete", false)),
-			"label": label.text if label != null else "",
-			"tooltip": child.tooltip_text,
-			"atlas_path": atlas_texture.atlas.resource_path if atlas_texture != null and atlas_texture.atlas != null else "",
-			"atlas_region": atlas_texture.region if atlas_texture != null else Rect2(),
-			"visible": child.is_visible_in_tree(),
-		})
-	return rows
 
 func _rebuild_specialty_actions(actions_override: Variant = null) -> void:
 	for child in _specialty_actions.get_children():
