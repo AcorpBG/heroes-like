@@ -3,10 +3,10 @@
  "taskId": "10236",
  "status": "in_progress",
  "currentPhase": "phase-6-production-alpha-layer",
- "currentSliceId": "native-rmg-header-object-table-drift-20261120",
- "currentSliceTitle": "Not a generator drift: native equals H3MapEd's raw generator output byte for byte on 24 of 24 captures. The header and definition table differences come from the editor's Save As; the game reads none of them.",
+ "currentSliceId": "cleanup-dead-gdscript-functions-20261129",
+ "currentSliceTitle": "Deleted 190 functions in scripts/ and scenes/ whose name occurs nowhere else in tracked code, scenes, content, tools, tests or skills (2,729 lines, about half of them validation hooks). Campaign files untouched.",
  "currentSliceStatus": "completed",
- "updatedAt": "2026-11-29T16:57:34Z",
+ "updatedAt": "2026-11-29T17:33:30Z",
  "rules": "AGENTS.md, \"Project files\"; python tools/progress.py",
  "archives": {
   "plan": "docs/plan-history/",
@@ -17,6 +17,13 @@
   ]
  },
  "plannedSlices": [
+  {
+   "id": "cleanup-dead-gdscript-functions-20261129",
+   "status": "completed",
+   "completedAt": "2026-11-29",
+   "summary": "Deleted 190 functions in scripts/ and scenes/ whose name occurs nowhere else in tracked code, scenes, content, tools, tests or skills (2,729 lines, about half of them validation hooks). Campaign files untouched.",
+   "commit": "8138b2c4a"
+  },
   {
    "id": "embercourt-low-tier-growth-20261128",
    "status": "completed",
