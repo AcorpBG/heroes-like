@@ -205,6 +205,12 @@ Slice `mireclaw-troops-for-gold-20261128`. The owner asked for a trace of Mirecl
   - Embercourt has the fewest wins: 164 of 200 fair, 100 of 130 with three or more players, 33 of 50 on XL. Its score was 96.4% on the morning's bank too.
   - Capped: six XL games (m659, m149, m579, m898, m681, m159); Mireclaw is alive at the end of two, so they are not a hand-over stall.
 - **Limits.** The arena does not rank towns (Sunvault wins 34% there and scores 98.5% in games), so the size was a judgment: Sunvault's 8% the other way moved 7.7 arena points and about 11 points of score on its tuned bank. 900 paired games resolve about ±9 points; XL and untouched maps are not measured with the change.
+- **Taken back (2026-11-29, `7534af4c5`; the owner asked why Mireclaw read 107%).** Fresh 1,200 on `c03771138` (plan seed 227945972): Mireclaw 107.0% (101.0–113.1), 231 wins where 200 is fair; land maps 115.3%, water 99.1%.
+  - In that bank's records a Mireclaw side recruits 1.19 times the other towns' rated strength for 0.98–0.99 of their recruit gold by days 8 and 15 (1.05–1.06 for 0.89–0.99 on days 22–57). It is 1.13–1.14 times as strong as the other living sides on those days on every map size (level on day 2, 1.04–1.05 from day 22), clears about 10% more guard strength and has 14% more buildings on day 15.
+  - In the content a week of tier I–II lines gives it 157.6 rated strength per 1,000 gold; the other towns 125.0–133.0; 145.4 before this change. Tiers III–V: 125.8, 118.8 and 100.1 against 115.6, 110.1 and 92.0 before.
+  - The change was made for a weakness the hand-over then fixed, and stayed on top of it. All twenty units are back at their growth and prices before `2b843bcb1`; the hand-over stays.
+  - Arena, 4,500 fights on the same dice: Mireclaw 57.1% → 48.1%, the others +1.4 to +2.2 each.
+  - Not measured in whole games (owner's choice: pushed without a replay). The old troop numbers with the hand-over have never been played, and Mireclaw's tier I–II lines remain the cheapest for their strength.
 
 ## Embercourt traced: it loses the even final duels (2026-11-28)
 
