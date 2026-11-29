@@ -57,7 +57,6 @@ None open.
 
 ## Open work
 
-- `native-rmg-header-object-table-drift-20261120` (pending): Follow-up named by the archived native-rmg-second-town-placement-20261017 and never picked up: the generated map's header main-town and player-slot fields and its object definition table drift from H3MapEd's writeout. Trace it against the recovered H3MapEd writeout, name the unrecovered function if blocked, and say whether it changes play. Files: src/gdextension/src/h3maped_rmg_core.cpp, src/gdextension/rules/core/map_generation.cpp. Owner kept it open when the 17-20 Oct entries were archived (2026-11-20). See `docs/lessons-learned.md`.
 - `native-rules-phase7-14-campaign-20261023` (pending): port the campaign runtime to C++, together with the campaign rework (D-f). See `docs/native-rules-engine-transition.md`.
 - `content-authored-scenarios-obsolete-20261005` (paused): hold on all authored maps, scenarios and campaigns until the owner selects their rework. See `docs/authored-scenarios-obsolete.md`.
 - `playable-alpha-scenario-set-10184` (paused): Phase 5 umbrella: several scenarios and skirmish setups played end to end, with save/load, outcomes, AI pressure and a viable economy. Waits for the authored-content rework.
@@ -67,6 +66,7 @@ None open.
 
 ## Recently completed
 
+- 2026-11-29 `native-rmg-header-object-table-drift-20261120` (e77fd3306): Not a generator drift: native equals H3MapEd's raw generator output byte for byte on 24 of 24 captures. The header and definition table differences come from the editor's Save As; the game reads none of them.
 - 2026-11-29 `embercourt-low-tier-growth-20261128` (69817eb73): Embercourt's town week was thinnest. Replays: tier I +4, II +2, III +1 recruits 97% -> 114%; tier III +1 alone 97%; plus tier I +2 107% (410 games). Kept tier I +1, tier III +1: new bank 98%.
 - 2026-11-28 `mireclaw-raiders-hand-over-20261128` (fbc8d84d1): A Mireclaw raider hands its troops to a main army short of its target, and that army walks to it, like any field army; it still raids. Its 410 games: 89.1% -> 100.6%.
 - 2026-11-29 `mireclaw-troops-for-gold-20261128` (7534af4c5): Mireclaw's tier I-II extra recruit and tier III-V price cut are taken back: with the raider hand-over it read 107% on new maps. New bank 98%.

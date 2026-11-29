@@ -3,10 +3,10 @@
  "taskId": "10236",
  "status": "in_progress",
  "currentPhase": "phase-6-production-alpha-layer",
- "currentSliceId": "embercourt-low-tier-growth-20261128",
- "currentSliceTitle": "Embercourt's town week was thinnest. Replays: tier I +4, II +2, III +1 recruits 97% -> 114%; tier III +1 alone 97%; plus tier I +2 107% (410 games). Kept tier I +1, tier III +1: new bank 98%.",
+ "currentSliceId": "native-rmg-header-object-table-drift-20261120",
+ "currentSliceTitle": "Not a generator drift: native equals H3MapEd's raw generator output byte for byte on 24 of 24 captures. The header and definition table differences come from the editor's Save As; the game reads none of them.",
  "currentSliceStatus": "completed",
- "updatedAt": "2026-11-28T22:29:48Z",
+ "updatedAt": "2026-11-29T16:49:41Z",
  "rules": "AGENTS.md, \"Project files\"; python tools/progress.py",
  "archives": {
   "plan": "docs/plan-history/",
@@ -187,13 +187,10 @@
   },
   {
    "id": "native-rmg-header-object-table-drift-20261120",
-   "title": "Map header and object table drift against H3MapEd",
-   "status": "pending",
-   "goal": "Follow-up named by the archived native-rmg-second-town-placement-20261017 and never picked up: the generated map's header main-town and player-slot fields and its object definition table drift from H3MapEd's writeout. Trace it against the recovered H3MapEd writeout, name the unrecovered function if blocked, and say whether it changes play. Files: src/gdextension/src/h3maped_rmg_core.cpp, src/gdextension/rules/core/map_generation.cpp. Owner kept it open when the 17-20 Oct entries were archived (2026-11-20).",
-   "docs": [
-    "docs/lessons-learned.md"
-   ],
-   "updatedAt": "2026-11-20"
+   "status": "completed",
+   "completedAt": "2026-11-29",
+   "summary": "Not a generator drift: native equals H3MapEd's raw generator output byte for byte on 24 of 24 captures. The header and definition table differences come from the editor's Save As; the game reads none of them.",
+   "commit": "e77fd3306"
   },
   {
    "id": "double-creature-health-20261112",
