@@ -101,8 +101,6 @@ func play_cue(cue_id: String, source: String = "", metadata: Dictionary = {}) ->
 		_records.pop_front()
 	return record
 
-func play_confirm(source: String = "manual", metadata: Dictionary = {}) -> Dictionary:
-	return play_cue("ui_confirm", source, metadata)
 
 func play_invalid(source: String = "manual", metadata: Dictionary = {}) -> Dictionary:
 	return play_cue("ui_invalid", source, metadata)

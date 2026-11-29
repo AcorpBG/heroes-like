@@ -210,26 +210,3 @@ static func _equipment_slot_label(slot: String) -> String:
 
 static func _bonus_impact_sections(totals: Dictionary, include_empty_sections: bool) -> Array:
 	return HumanEngine.native(&"ArtifactRules._bonus_impact_sections", [totals, include_empty_sections])
-
-static func _common_resource_delta(value: Variant) -> Dictionary:
-	var result := {}
-	if not (value is Dictionary):
-		return result
-	for key in ["gold", "wood", "ore"]:
-		var amount := int(value.get(key, 0))
-		if amount != 0:
-			result[key] = amount
-	return result
-
-static func _rare_resource_delta(value: Variant) -> Dictionary:
-	var result := {}
-	if not (value is Dictionary):
-		return result
-	for key_value in value.keys():
-		var key := String(key_value)
-		if key in ["gold", "wood", "ore"]:
-			continue
-		var amount := int(value.get(key, 0))
-		if amount != 0:
-			result[key] = amount
-	return result

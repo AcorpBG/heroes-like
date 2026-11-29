@@ -476,28 +476,6 @@ static func _priority_enemy_stack_for_briefing(battle: Dictionary) -> Dictionary
 static func get_action_surface(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"BattleRules.get_action_surface", [session])
 
-static func animation_state_for_stack(battle: Dictionary, stack: Dictionary) -> String:
-	var battle_id := String(stack.get("battle_id", ""))
-	var event_states: Dictionary = battle.get(STACK_ANIMATION_STATES_KEY, {}) if battle.get(STACK_ANIMATION_STATES_KEY, {}) is Dictionary else {}
-	var record: Dictionary = event_states.get(battle_id, {}) if event_states.get(battle_id, {}) is Dictionary else {}
-	var event_state := String(record.get("state", "")).strip_edges()
-	if event_state != "":
-		return event_state
-	if battle_id != "" and battle_id == String(battle.get("active_stack_id", "")):
-		return "ready_active"
-	if bool(stack.get("defending", false)):
-		return "defend_brace"
-	return "idle_hold"
-
-static func animation_event_states(battle: Dictionary) -> Dictionary:
-	var normalized := {}
-	var event_states: Dictionary = battle.get(STACK_ANIMATION_STATES_KEY, {}) if battle.get(STACK_ANIMATION_STATES_KEY, {}) is Dictionary else {}
-	for battle_id in event_states.keys():
-		var record: Dictionary = event_states.get(battle_id, {}) if event_states.get(battle_id, {}) is Dictionary else {}
-		if String(record.get("state", "")).strip_edges() == "":
-			continue
-		normalized[String(battle_id)] = record.duplicate(true)
-	return normalized
 
 static func animation_event_queue(battle: Dictionary) -> Array:
 	return HumanEngine.native_writing(&"BattleRules.animation_event_queue", [battle])
@@ -514,28 +492,6 @@ static func set_battle_presentation_speed(session: SessionStateStoreScript.Sessi
 static func battle_presentation_playback_msec(battle: Dictionary) -> int:
 	return HumanEngine.native_writing(&"BattleRules.battle_presentation_playback_msec", [battle])
 
-static func describe_battle_presentation_stream(session: SessionStateStoreScript.SessionData, max_events: int = 5) -> String:
-	if session == null or session.battle.is_empty():
-		return ""
-	var events := battle_presentation_event_stream(session.battle)
-	var lines := []
-	for index in range(events.size() - 1, -1, -1):
-		if lines.size() >= max(1, max_events):
-			break
-		var event: Dictionary = events[index] if events[index] is Dictionary else {}
-		var text := String(event.get("visible_text", event.get("text", ""))).strip_edges()
-		if text == "":
-			continue
-		lines.append(text)
-	return "\n".join(lines)
-
-static func latest_battle_presentation_event_payload(session: SessionStateStoreScript.SessionData) -> Dictionary:
-	if session == null or session.battle.is_empty():
-		return {}
-	var events := battle_presentation_event_stream(session.battle)
-	if events.is_empty():
-		return {}
-	return events[events.size() - 1].duplicate(true)
 
 static func latest_animation_event_presentation_payload(session: SessionStateStoreScript.SessionData) -> Dictionary:
 	return HumanEngine.native_writing(&"BattleRules.latest_animation_event_presentation_payload", [session])

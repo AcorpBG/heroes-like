@@ -1747,36 +1747,6 @@ func validation_vfx_playback_summary() -> Dictionary:
 		"active_draw_entries": entries,
 	}
 
-func validation_vfx_asset_summary() -> Dictionary:
-	_load_battle_vfx_manifest()
-	var cues: Dictionary = _battle_vfx_manifest.get("cues", {}) if _battle_vfx_manifest.get("cues", {}) is Dictionary else {}
-	var cue_ids: Array = cues.keys()
-	cue_ids.sort()
-	var texture_paths: Array = []
-	var loaded_texture_paths: Array = []
-	var missing_texture_paths: Array = []
-	for cue_id_value in cue_ids:
-		var cue: Dictionary = cues.get(cue_id_value, {}) if cues.get(cue_id_value, {}) is Dictionary else {}
-		var texture_path := String(cue.get("texture_path", "")).strip_edges()
-		if texture_path == "" or texture_paths.has(texture_path):
-			continue
-		texture_paths.append(texture_path)
-		if _battle_vfx_texture_for_path(texture_path) != null:
-			loaded_texture_paths.append(texture_path)
-		else:
-			missing_texture_paths.append(texture_path)
-	return {
-		"manifest_path": BATTLE_VFX_MANIFEST_PATH,
-		"manifest_loaded": _battle_vfx_manifest_loaded,
-		"schema_id": String(_battle_vfx_manifest.get("schema_id", "")),
-		"mapped_cue_count": cue_ids.size(),
-		"mapped_cue_ids": cue_ids,
-		"unique_texture_count": texture_paths.size(),
-		"texture_paths": texture_paths,
-		"loaded_texture_count": loaded_texture_paths.size(),
-		"loaded_texture_paths": loaded_texture_paths,
-		"missing_texture_paths": missing_texture_paths,
-	}
 
 func validation_audio_playback_summary() -> Dictionary:
 	_expire_animation_playback_records()

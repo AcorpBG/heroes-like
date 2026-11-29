@@ -145,12 +145,6 @@ func refresh_hero(snapshot: Dictionary, live_orders: Dictionary) -> void:
 	if _page_buttons.has(_page_id):
 		(_page_buttons[_page_id] as Button).call_deferred("grab_focus")
 
-func show_tab(title: String) -> void:
-	for page in PAGES:
-		if String(page.id) == title:
-			_page_id = title
-			_show_page()
-			return
 
 func current_tab() -> String:
 	return _page_id

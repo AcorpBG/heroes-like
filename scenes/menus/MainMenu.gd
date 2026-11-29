@@ -3946,18 +3946,6 @@ func _reset_stage_dock_reveal() -> void:
 	_stage_dock_reveal_tween = null
 	_stage_dock_panel.modulate.a = 1.0
 
-func validation_stage_dock_reveal_snapshot() -> Dictionary:
-	return {
-		"visible": _stage_dock_panel.visible,
-		"alpha": _stage_dock_panel.modulate.a,
-		"running": _stage_dock_reveal_tween != null and _stage_dock_reveal_tween.is_valid() and _stage_dock_reveal_tween.is_running(),
-		"duration_seconds": STAGE_DOCK_REVEAL_DURATION_SECONDS,
-		"start_alpha": STAGE_DOCK_REVEAL_START_ALPHA,
-		"transition": "quad_out",
-		"reduced_motion": SettingsService.reduced_motion_enabled(),
-		"current_tab": _menu_tabs.current_tab,
-		"focus_owner": String(get_viewport().gui_get_focus_owner().name) if get_viewport().gui_get_focus_owner() != null else "",
-	}
 
 func _first_view_buttons() -> Array[BaseButton]:
 	return [
@@ -4764,9 +4752,6 @@ func validation_generated_random_map_snapshot() -> Dictionary:
 		"forge": _generated_map_forge_snapshot(),
 	}
 
-func validation_set_generated_map_forge_expanded(expanded: bool) -> Dictionary:
-	_set_generated_map_forge_expanded(expanded)
-	return _generated_map_forge_snapshot()
 
 func _generated_map_forge_snapshot() -> Dictionary:
 	return {
@@ -4943,46 +4928,6 @@ func validation_open_saves_stage() -> void:
 	_show_stage_dock()
 	_ensure_save_browser_loaded()
 
-func validation_open_contextual_guide_stage() -> void:
-	_on_stage_help_pressed()
-
-func validation_select_help_topic(topic_id: String) -> void:
-	_select_help_topic(topic_id)
-
-func validation_open_settings_stage() -> void:
-	_select_menu_tab(TAB_SETTINGS)
-	_show_stage_dock()
-	_refresh_settings_panel()
-
-func validation_request_settings_restore_defaults() -> Dictionary:
-	validation_open_settings_stage()
-	_on_restore_settings_defaults_pressed()
-	var result := {
-		"pending": _settings_restore_pending,
-		"dialog_visible": _settings_restore_defaults_dialog.visible,
-		"title": _settings_restore_defaults_dialog.title,
-		"text": _settings_restore_defaults_dialog.dialog_text,
-	}
-	result.merge(_destructive_confirmation_snapshot("settings_restore", _settings_restore_defaults_dialog), true)
-	return result
-
-func validation_confirm_settings_restore_defaults() -> Dictionary:
-	_on_settings_restore_defaults_confirmed()
-	var result := {
-		"pending": _settings_restore_pending,
-		"status": _settings_restore_status,
-		"settings": SettingsService.ensure_settings().duplicate(true),
-		"display_change_pending": SettingsService.display_change_pending(),
-		"display_change_snapshot": SettingsService.display_change_snapshot(),
-		"display_dialog_visible": _display_change_confirmation_dialog.visible,
-	}
-	result.merge(_destructive_confirmation_snapshot("settings_restore", _settings_restore_defaults_dialog), true)
-	return result
-
-func validation_cancel_settings_restore_defaults() -> Dictionary:
-	var result := _on_settings_restore_defaults_canceled()
-	result.merge(_destructive_confirmation_snapshot("settings_restore", _settings_restore_defaults_dialog), true)
-	return result
 
 func validation_select_skirmish(scenario_id: String) -> bool:
 	for index in range(_skirmish_entries.size()):
@@ -5118,14 +5063,6 @@ func validation_select_generated_water_mode(water_mode: String) -> bool:
 		return true
 	return false
 
-func validation_select_generated_monster_strength(monster_strength: String) -> bool:
-	for index in range(_generated_monster_strength_picker.get_item_count()):
-		if String(_generated_monster_strength_picker.get_item_metadata(index)) != monster_strength:
-			continue
-		_generated_monster_strength_picker.select(index)
-		_on_generated_monster_strength_selected(index)
-		return true
-	return false
 
 func validation_set_generated_underground(enabled: bool) -> bool:
 	if enabled and not _generated_underground_supported():
@@ -5135,59 +5072,6 @@ func validation_set_generated_underground(enabled: bool) -> bool:
 	_on_generated_level_selected(_generated_underground_toggle.selected)
 	return _generated_underground == enabled
 
-func validation_force_generated_random_map_config(config: Dictionary) -> Dictionary:
-	var setup := {}
-	if bool(config.get("validation_force_failure", false)):
-		setup = _validation_forced_generated_random_map_failure(config)
-	else:
-		setup = ScenarioSelectRulesScript.build_random_map_skirmish_setup_with_retry(
-			config,
-			_selected_difficulty,
-			ScenarioSelectRulesScript.RANDOM_MAP_PLAYER_RETRY_POLICY
-		)
-	_generated_last_setup = setup.duplicate(true)
-	_apply_generated_random_map_setup_surface(setup)
-	return setup
-
-func _validation_forced_generated_random_map_failure(config: Dictionary) -> Dictionary:
-	var max_attempts := int(ScenarioSelectRulesScript.RANDOM_MAP_PLAYER_RETRY_POLICY.get("max_attempts", 2))
-	var validation := {
-		"schema_id": String(config.get("validation_schema_id", "generated_random_map_validation_forced_failure_v1")),
-		"status": "fail",
-		"validation_status": "fail",
-		"failure_count": 1,
-		"warning_count": 0,
-		"failures": [String(config.get("validation_failure", "forced_validation_failure"))],
-		"size_policy": config.get("validation_size_policy", {}),
-	}
-	var retry_status := {
-		"policy": "bounded_player_setup_retry_visible",
-		"attempt_count": max_attempts,
-		"retry_count": max(0, max_attempts - 1),
-		"max_attempts": max_attempts,
-		"mode": String(ScenarioSelectRulesScript.RANDOM_MAP_PLAYER_RETRY_POLICY.get("mode", "seed_salt")),
-		"status": "failed_before_launch",
-		"validation_status": "fail",
-		"failure_count": 1,
-		"warning_count": 0,
-	}
-	return {
-		"ok": false,
-		"setup_kind": "generated_random_map_skirmish",
-		"launch_mode": SessionState.LAUNCH_MODE_SKIRMISH,
-		"difficulty": _selected_difficulty,
-		"difficulty_label": ScenarioSelectRulesScript.difficulty_label(_selected_difficulty),
-		"validation": validation,
-		"retry_status": retry_status,
-		"retry_attempts": [],
-		"failure_handoff": "Generated setup blocked by validation after bounded retry attempts; no session, save, campaign progress, or authored content changes occur.",
-		"setup_summary": "Generated validation blocked before launch | attempts %d | retry %d | Boundary: no session, save, campaign adoption, authored JSON writeback, or alpha/parity claim." % [
-			int(retry_status.get("attempt_count", 0)),
-			int(retry_status.get("retry_count", 0)),
-		],
-		"campaign_adoption": false,
-		"alpha_parity_claim": false,
-	}
 
 func validation_start_generated_skirmish() -> Dictionary:
 	var requested_setup := ScenarioSelectRulesScript.build_random_map_skirmish_setup_with_retry(
@@ -5215,23 +5099,11 @@ func validation_start_generated_skirmish() -> Dictionary:
 		"active_provenance": active_session.flags.get("generated_random_map_provenance", {}),
 	}
 
-func validation_start_generated_skirmish_staged() -> Dictionary:
-	var result: Dictionary = await _start_generated_skirmish_staged(false)
-	return result
 
 func validation_start_generated_skirmish_staged_route_to_overworld() -> Dictionary:
 	var result: Dictionary = await _start_generated_skirmish_staged(true)
 	return result
 
-func validation_confirm_display_change() -> Dictionary:
-	_on_display_change_confirmed()
-	return {
-		"pending": SettingsService.display_change_pending(),
-		"settings": SettingsService.ensure_settings().duplicate(true),
-		"snapshot": SettingsService.display_change_snapshot(),
-		"dialog_visible": _display_change_confirmation_dialog.visible,
-		"status": _settings_restore_status,
-	}
 
 func _settings_control_visible(control: Control) -> bool:
 	if control == null or not control.is_visible_in_tree():

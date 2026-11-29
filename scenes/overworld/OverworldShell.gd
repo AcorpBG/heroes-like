@@ -5362,9 +5362,6 @@ func _refresh_hero_sheet() -> void:
 		return
 	_hero_sheet.refresh_hero(snapshot, _hero_sheet_orders())
 
-func validation_open_hero_sheet(tab: String = "") -> Control:
-	_open_hero_sheet(String(_session.overworld.get("active_hero_id", "")), tab)
-	return _hero_sheet if is_instance_valid(_hero_sheet) and _hero_sheet.visible else null
 
 func _on_hero_roster_pressed(hero_id: String) -> void:
 	if _overworld_gameplay_movement_blocked_reason() != "" or _overworld_order_input_blocked(): return
@@ -9820,12 +9817,6 @@ func validation_profile_snapshot() -> Dictionary:
 	snapshot["last_save_profile"] = SaveService.validation_last_runtime_save_profile()
 	return snapshot
 
-func validation_set_force_map_index_rebuild(enabled: bool) -> void:
-	if _map_view != null and _map_view.has_method("validation_set_force_index_rebuild"):
-		_map_view.call("validation_set_force_index_rebuild", enabled)
-
-func validation_set_force_hover_drawer_sync(enabled: bool) -> void:
-	_validation_force_hover_drawer_sync = enabled
 
 func _profile_begin(_name: String) -> int:
 	return Time.get_ticks_usec()
@@ -10628,9 +10619,6 @@ func _debug_tile_text(value: Variant) -> String:
 func _debug_usec_to_ms(usec: int) -> float:
 	return snapped(float(maxi(usec, 0)) / 1000.0, 0.001)
 
-func validation_set_debug_overlay_enabled(enabled: bool) -> Dictionary:
-	_set_debug_overlay_enabled(enabled)
-	return validation_debug_overlay_snapshot()
 
 func validation_set_overworld_profile_log_enabled(enabled: bool, clear_existing: bool = false) -> Dictionary:
 	_profile_log_enabled = enabled
@@ -10668,8 +10656,6 @@ func validation_placement_debug_overlay_snapshot() -> Dictionary:
 		"map_view": map_payload,
 	}
 
-func validation_army_management_snapshot() -> Dictionary:
-	return _army_management.validation_snapshot()
 
 func validation_perform_army_slot_operation(
 	source_slot_index: int,
@@ -10988,18 +10974,6 @@ func _validation_rail_width_owners() -> Array:
 			})
 	return rows
 
-func validation_minimap_recenter(x: int, y: int) -> Dictionary:
-	var authority_before: Dictionary = _session.to_dict()
-	var selected_before := _selected_tile
-	var movement_before: Dictionary = _duplicate_dictionary(_session.overworld.get("movement", {}))
-	_on_minimap_recenter_requested(Vector2i(x, y))
-	return {
-		"authority_exact": _session.to_dict() == authority_before,
-		"selection_exact": _selected_tile == selected_before,
-		"movement_exact": _session.overworld.get("movement", {}) == movement_before,
-		"map_view": _map_view.call("validation_view_metrics") if _map_view.has_method("validation_view_metrics") else {},
-		"minimap": _minimap.call("validation_snapshot") if _minimap.has_method("validation_snapshot") else {},
-	}
 
 func _control_rect_payload(rect: Rect2) -> Dictionary:
 	return {
@@ -11166,44 +11140,12 @@ func validation_select_tile(x: int, y: int) -> Dictionary:
 	snapshot["ok"] = true
 	return snapshot
 
-func validation_click_tile(x: int, y: int) -> Dictionary:
-	var tile := Vector2i(x, y)
-	if not _tile_in_bounds(tile):
-		return {"ok": false, "message": "Tile is outside the overworld map."}
-	_on_map_tile_pressed(tile)
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = true
-	return snapshot
-
-func validation_hover_tile(x: int, y: int) -> Dictionary:
-	var tile := Vector2i(x, y)
-	if not _tile_in_bounds(tile):
-		return {"ok": false, "message": "Tile is outside the overworld map."}
-	_on_map_tile_hovered(tile)
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = true
-	return snapshot
-
-func validation_focus_map_on_hero() -> Dictionary:
-	var before := _validation_map_viewport_state()
-	var changed := _focus_camera_on_hero()
-	var after := _validation_map_viewport_state()
-	return {
-		"ok": changed or not bool(after.get("manual_camera", false)),
-		"changed": changed,
-		"before": before,
-		"after": after,
-	}
 
 func validation_tile_presentation(x: int, y: int) -> Dictionary:
 	if _map_view == null or not _map_view.has_method("validation_tile_presentation"):
 		return {}
 	return _map_view.call("validation_tile_presentation", Vector2i(x, y))
 
-func validation_minimap_tile_presentation(x: int, y: int) -> Dictionary:
-	if _minimap == null or not _minimap.has_method("validation_tile_presentation"):
-		return {}
-	return _minimap.call("validation_tile_presentation", Vector2i(x, y))
 
 func validation_editor_restamp_payload(x: int, y: int) -> Dictionary:
 	if _map_view == null or not _map_view.has_method("validation_editor_restamp_payload"):
@@ -11327,15 +11269,6 @@ func validation_active_play_settings_dialog():
 func validation_return_to_menu() -> Dictionary:
 	return _on_menu_pressed()
 
-func validation_active_play_return_snapshot() -> Dictionary:
-	return {
-		"last_result": _last_return_to_menu_result.duplicate(true),
-		"visible_message": _last_message,
-		"focus_owner": _return_to_menu_focus_owner_name(),
-		"request_count": _validation_return_to_menu_request_count,
-		"scenario_id": _session.scenario_id,
-		"resume_target": SaveService.resume_target_for_session(_session),
-	}
 
 func _return_to_menu_focus_owner_name() -> String:
 	var focus_owner := get_viewport().gui_get_focus_owner()

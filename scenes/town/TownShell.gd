@@ -3772,8 +3772,6 @@ func _live_player_hero_id() -> String:
 		return String(hero.get("id", ""))
 	return String(_session.overworld.get("active_hero_id", ""))
 
-func validation_army_management_snapshot() -> Dictionary:
-	return _army_management.validation_snapshot()
 
 func validation_open_town_catalog(mode: String) -> Dictionary:
 	_open_town_catalog(mode)
@@ -4100,15 +4098,6 @@ func validation_active_play_settings_dialog():
 func validation_return_to_menu() -> Dictionary:
 	return _on_menu_pressed()
 
-func validation_active_play_return_snapshot() -> Dictionary:
-	return {
-		"last_result": _last_return_to_menu_result.duplicate(true),
-		"visible_message": _last_message,
-		"focus_owner": _return_to_menu_focus_owner_name(),
-		"request_count": _validation_return_to_menu_request_count,
-		"scenario_id": _session.scenario_id,
-		"resume_target": SaveService.resume_target_for_session(_session),
-	}
 
 func _return_to_menu_focus_owner_name() -> String:
 	var focus_owner := get_viewport().gui_get_focus_owner()

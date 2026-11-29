@@ -353,38 +353,6 @@ func _safe_close_guard_target() -> Node:
 		return _validation_safe_close_guard_target
 	return get_tree().current_scene if get_tree() != null else null
 
-func validation_safe_quit_snapshot() -> Dictionary:
-	return {
-		"request_count": _safe_quit_request_count,
-		"save_attempt_count": _safe_quit_save_attempt_count,
-		"quit_attempt_count": _safe_quit_attempt_count,
-		"suppressed_quit_count": _safe_quit_suppressed_count,
-		"in_progress": _safe_quit_in_progress,
-		"completed": _safe_quit_completed,
-		"last_result": _safe_quit_last_result.duplicate(true),
-		"last_source": _safe_quit_last_source,
-		"visible_error": _safe_quit_visible_error,
-		"reentrant_result": _validation_safe_quit_reentrant_result.duplicate(true),
-		"close_guard": validation_safe_close_guard_snapshot(),
-	}
-
-func validation_safe_close_guard_snapshot() -> Dictionary:
-	var target := _safe_close_guard_target()
-	return {
-		"request_count": _safe_close_guard_request_count,
-		"handled_count": _safe_close_guard_handled_count,
-		"bypass_request_count": _safe_close_guard_bypass_request_count,
-		"bypass_consume_count": _safe_close_guard_bypass_consume_count,
-		"bypass_reject_count": _safe_close_guard_bypass_reject_count,
-		"guard_in_progress": _safe_close_guard_in_progress,
-		"bypass_active": _safe_close_guard_bypass_active,
-		"last_source": _safe_close_guard_last_source,
-		"last_result": _safe_close_guard_last_result.duplicate(true),
-		"last_authorization": _safe_close_guard_last_authorization.duplicate(true),
-		"target_override_active": is_instance_valid(_validation_safe_close_guard_target),
-		"target_name": String(target.name).left(80) if target != null else "",
-		"target_path": String(target.scene_file_path).left(160) if target != null else "",
-	}
 
 func go_to_main_menu() -> void:
 	var started := ProfileLogScript.begin_usec()
@@ -514,18 +482,6 @@ func _route_active_play_return(scene_path: String, reason: String) -> void:
 		return
 	_change_scene(scene_path)
 
-func validation_active_play_return_snapshot() -> Dictionary:
-	return {
-		"request_count": _active_play_return_request_count,
-		"save_attempt_count": _active_play_return_save_attempt_count,
-		"save_failure_count": _active_play_return_save_failure_count,
-		"route_attempt_count": _active_play_return_route_attempt_count,
-		"suppressed_route_count": _active_play_return_suppressed_route_count,
-		"routing_suppressed": _validation_active_play_return_routing_suppressed,
-		"last_result": _active_play_return_last_result.duplicate(true),
-		"last_route": _active_play_return_last_route.duplicate(true),
-		"last_runtime_issue": _active_play_return_last_runtime_issue.duplicate(true),
-	}
 
 func go_to_overworld() -> void:
 	var started := ProfileLogScript.begin_usec()
@@ -1235,15 +1191,6 @@ func go_to_scenario_outcome() -> Dictionary:
 		_change_scene(SCENARIO_OUTCOME_SCENE)
 	return _scenario_outcome_last_result.duplicate(true)
 
-func validation_scenario_outcome_route_snapshot() -> Dictionary:
-	return {
-		"request_count": _scenario_outcome_request_count,
-		"route_attempt_count": _scenario_outcome_route_attempt_count,
-		"suppressed_route_count": _scenario_outcome_suppressed_route_count,
-		"routing_suppressed": _validation_scenario_outcome_routing_suppressed,
-		"last_result": _scenario_outcome_last_result.duplicate(true),
-		"last_route": _scenario_outcome_last_route.duplicate(true),
-	}
 
 func _scenario_outcome_result(
 	ok: bool,
@@ -1510,26 +1457,6 @@ func validation_latest_overworld_handoff_profile() -> Dictionary:
 		return _active_overworld_handoff_profile.duplicate(true)
 	return _last_overworld_handoff_profile.duplicate(true)
 
-func validation_prepare_overworld_handoff_without_scene_change() -> Dictionary:
-	if not SessionState.has_playable_session():
-		return {"ok": false, "reason": "missing_session"}
-	var session := SessionState.ensure_active_session()
-	if session.scenario_status != "in_progress":
-		return {"ok": false, "reason": "scenario_not_in_progress"}
-	_note_overworld_handoff_step("go_to_overworld_enter")
-	session.game_state = "overworld"
-	_note_overworld_handoff_step("go_to_overworld_state_set")
-	OverworldRulesScript.clear_active_town_visit(session)
-	_note_overworld_handoff_step("go_to_overworld_town_visit_cleared")
-	OverworldRulesScript.mark_runtime_normalized_transition_state(session)
-	var autosave_intent := _record_transition_autosave_skip(session, "go_to_overworld", "manual_or_end_turn_only")
-	_note_overworld_handoff_step("go_to_overworld_autosave_skipped_manual_or_end_turn_only")
-	_note_overworld_handoff_step("go_to_overworld_scene_change_skipped_for_validation")
-	return {
-		"ok": true,
-		"save_before_transition_skipped": true,
-		"autosave_intent": autosave_intent,
-	}
 
 func _change_scene(scene_path: String) -> void:
 	MusicAudio.stop_stinger()

@@ -2427,11 +2427,6 @@ func _map_package_picker_metadata() -> Array:
 func _public_map_package_index_status() -> Dictionary:
 	return HumanEngine.native_writing(&"MapEditorShell._public_map_package_index_status", [self])
 
-func validation_load_maps_folder_package(package_id: String) -> Dictionary:
-	var loaded := _load_maps_folder_package_working_copy(package_id)
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = loaded
-	return snapshot
 
 func validation_select_tile(x: int, y: int) -> Dictionary:
 	var tile := Vector2i(x, y)

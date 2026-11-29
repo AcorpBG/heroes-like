@@ -154,83 +154,6 @@ static func adventure_spell_target_contract(hero_state: Dictionary, movement_sta
 static func adventure_spell_consequence_preview(hero_state: Dictionary, movement_state: Dictionary, spell: Variant) -> Dictionary:
 	return HumanEngine.native_writing(&"SpellRules.adventure_spell_consequence_preview", [hero_state, movement_state, spell])
 
-static func magic_artifact_economy_integration_report(
-	hero_state: Dictionary,
-	movement_state: Dictionary,
-	spells: Array
-) -> Dictionary:
-	var hero := ensure_hero_spellbook(hero_state.duplicate(true))
-	var errors := []
-	var records := []
-	var artifact_income = ArtifactRulesScript.aggregate_bonuses(hero).get("daily_income", {})
-	var common_income := _common_resource_delta(artifact_income)
-	var rare_income := _rare_resource_delta(artifact_income)
-	var active_resource_costs := []
-	var matching_artifact_records := []
-	for spell_value in spells:
-		if not (spell_value is Dictionary):
-			continue
-		var spell: Dictionary = spell_value
-		var spell_id := String(spell.get("id", ""))
-		if spell_id == "":
-			continue
-		var base_mana_cost := int(spell.get("mana_cost", 0))
-		var final_mana_cost := adjusted_spell_mana_cost(hero, spell)
-		var preview := adventure_spell_consequence_preview(hero, movement_state, spell)
-		var affinity_records := ArtifactRulesScript.spell_affinity_records(hero, spell)
-		if not affinity_records.is_empty():
-			matching_artifact_records.append_array(affinity_records)
-		var resource_cost = spell.get("resource_cost", spell.get("resource_costs", {}))
-		var public_resource_cost := _common_resource_delta(resource_cost)
-		if not _rare_resource_delta(resource_cost).is_empty():
-			errors.append("Spell %s activated rare-resource costs." % spell_id)
-		if not public_resource_cost.is_empty():
-			active_resource_costs.append(
-				{
-					"spell_id": spell_id,
-					"resources": public_resource_cost,
-				}
-			)
-		records.append(
-			{
-				"spell_id": spell_id,
-				"spell_name": String(spell.get("name", spell_id)),
-				"school_id": spell_school_id(spell),
-				"context": String(spell.get("context", "")),
-				"effect_type": String(spell.get("effect", {}).get("type", "")) if spell.get("effect", {}) is Dictionary else "",
-				"base_mana_cost": base_mana_cost,
-				"final_mana_cost": final_mana_cost,
-				"artifact_mana_delta": final_mana_cost - HeroProgressionRulesScript.adjusted_mana_cost(hero, base_mana_cost),
-				"movement_after": int(preview.get("movement_after", int(movement_state.get("current", 0)))),
-				"movement_restored": int(preview.get("movement_restored", 0)),
-				"artifact_spell_hooks": affinity_records,
-				"resource_costs": public_resource_cost,
-			}
-		)
-	if matching_artifact_records.is_empty():
-		errors.append("No equipped artifact spell-affinity metadata matched the spell fixture.")
-	for record in records:
-		var encoded := JSON.stringify(record).to_lower()
-		for leak_token in ["debug", "score", "internal"]:
-			if encoded.contains(leak_token):
-				errors.append("Magic artifact economy record for %s leaks %s." % [String(record.get("spell_id", "")), leak_token])
-	return {
-		"ok": errors.is_empty(),
-		"schema_status": "magic_artifact_economy_bridge_loaded",
-		"record_count": records.size(),
-		"artifact_spell_hook_count": matching_artifact_records.size(),
-		"common_artifact_income": common_income,
-		"rare_artifact_income": rare_income,
-		"active_spell_resource_costs": active_resource_costs,
-		"resource_policy": {
-			"live_cost_mode": "mana_only",
-			"common_resources_reported": ["gold", "wood", "ore"],
-			"rare_artifact_income_active": not rare_income.is_empty(),
-			"rare_resource_costs_active": false,
-		},
-		"errors": errors,
-		"records": records,
-	}
 
 static func describe_spell_inspection_line(hero_state: Dictionary, spell: Dictionary, context_state: Dictionary = {}) -> String:
 	return HumanEngine.native_writing(&"SpellRules.describe_spell_inspection_line", [hero_state, spell, context_state])
@@ -467,23 +390,6 @@ static func _increment_count(counts: Dictionary, key: String) -> void:
 static func _normalize_string_array(value: Variant) -> Array:
 	return BattleEngine.native(&"SpellRules._normalize_string_array", [value])
 
-static func _common_resource_delta(value: Variant) -> Dictionary:
-	return _filtered_resource_delta(value, COMMON_RESOURCE_IDS)
-
-static func _rare_resource_delta(value: Variant) -> Dictionary:
-	return _filtered_resource_delta(value, RARE_RESOURCE_IDS)
-
-static func _filtered_resource_delta(value: Variant, allowed_ids: Array) -> Dictionary:
-	var result := {}
-	if not (value is Dictionary):
-		return result
-	for key in value.keys():
-		var resource_id := String(key)
-		var amount := int(value[key])
-		if amount <= 0 or resource_id not in allowed_ids:
-			continue
-		result[resource_id] = amount
-	return result
 
 static func _status_effect_from_spell_effect(spell: Dictionary, battle: Dictionary, hero_state: Dictionary = {}) -> Dictionary:
 	return BattleEngine.native_writing(&"SpellRules._status_effect_from_spell_effect", [spell, battle, hero_state])

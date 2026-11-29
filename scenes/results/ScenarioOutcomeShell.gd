@@ -1426,15 +1426,6 @@ func validation_perform_action(action_id: String) -> Dictionary:
 func validation_return_to_menu() -> Dictionary:
 	return _on_menu_pressed()
 
-func validation_active_play_return_snapshot() -> Dictionary:
-	return {
-		"last_result": _last_return_to_menu_result.duplicate(true),
-		"visible_message": _last_action_message,
-		"focus_owner": _return_to_menu_focus_owner_name(),
-		"request_count": _validation_return_to_menu_request_count,
-		"scenario_id": _session.scenario_id,
-		"resume_target": SaveService.resume_target_for_session(_session),
-	}
 
 func _return_to_menu_focus_owner_name() -> String:
 	var focus_owner := get_viewport().gui_get_focus_owner()

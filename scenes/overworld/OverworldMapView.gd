@@ -1329,8 +1329,6 @@ func gain_anchor_for_tile(tile: Vector2i) -> Vector2:
 	var rect := _tile_rect(_board_rect(), tile)
 	return Vector2(rect.get_center().x, rect.position.y - rect.size.y * 0.35)
 
-func validation_gain_floaters() -> Dictionary:
-	return _gain_floaters.snapshot() if _gain_floaters != null else {}
 
 ## Seconds left in the hero route walk now on screen; 0 when none is playing.
 func hero_movement_remaining_sec() -> float:
@@ -5114,27 +5112,6 @@ func _draw_hostile_actor_marker(_profile: Dictionary) -> void:
 	# are intentionally absent; selection/hover and route previews own feedback.
 	pass
 
-func _hostile_actor_marker_validation_payload(profile: Dictionary) -> Dictionary:
-	var tile_rect: Rect2 = profile.get("tile_rect", Rect2())
-	var icon_rect: Rect2 = profile.get("icon_rect", Rect2())
-	var marker_rect: Rect2 = profile.get("marker_rect", Rect2())
-	return {
-		"model": String(profile.get("model", "")),
-		"tile_rect": _rect_payload(tile_rect),
-		"icon_rect": _rect_payload(icon_rect),
-		"marker_rect": _rect_payload(marker_rect),
-		"flank_chevron_count": int(profile.get("flank_chevron_count", 0)),
-		"threat_notch_count": int(profile.get("threat_notch_count", 0)),
-		"line_width_px": float(profile.get("line_width_px", 0.0)),
-		"shadow_width_px": float(profile.get("shadow_width_px", 0.0)),
-		"marker_alpha": float(profile.get("marker_alpha", 0.0)),
-		"visible_alpha": HOSTILE_ACTOR_MARKER_VISIBLE_ALPHA,
-		"remembered_alpha": HOSTILE_ACTOR_MARKER_MEMORY_ALPHA,
-		"continuous_ring": bool(profile.get("continuous_ring", true)),
-		"interior_fill_alpha": float(profile.get("interior_fill_alpha", 1.0)),
-		"contained_in_tile": bool(profile.get("contained_in_tile", false)),
-		"antialiased": true,
-	}
 
 func _draw_decorative_object_sprite(object: Dictionary, rect: Rect2, remembered: bool, tile: Vector2i) -> bool:
 	if bool(object.get("generated_decorative_body_cell", false)):
@@ -7271,8 +7248,6 @@ func _draw_small_map_compass_ornament(viewport_rect: Rect2, board_rect: Rect2) -
 func validation_reset_profile() -> void:
 	_validation_profile.clear()
 
-func validation_set_force_index_rebuild(enabled: bool) -> void:
-	_validation_force_index_rebuild = enabled
 
 func validation_set_path_detail_profile_enabled(enabled: bool) -> void:
 	_path_detail_profile_enabled = enabled
@@ -8219,67 +8194,6 @@ func _town_owner_pennant_validation_payload(profile: Dictionary, entry_rect: Rec
 		"entry_rect": _rect_payload(entry_rect), "asset_path": ControlFlag.TEXTURE_PATH,
 		"asset_loaded": _control_flag.texture() != null}
 
-func validation_hero_draw_layout(tile: Vector2i, moving: bool = false) -> Dictionary:
-	return _hero_draw_layout_payload(_tile_rect(_board_rect(), tile), tile, not moving)
-
-func validation_encounter_presentation_payload(encounter: Dictionary) -> Dictionary:
-	return _enemy_commander_presentation_payload(encounter)
-
-func _enemy_commander_presentation_payload(encounter: Dictionary) -> Dictionary:
-	var commander_state: Dictionary = encounter.get("enemy_commander_state", {}) if encounter.get("enemy_commander_state", {}) is Dictionary else {}
-	var hero_id := String(commander_state.get("roster_hero_id", "")).strip_edges()
-	var commander_faction_id := String(commander_state.get("faction_id", "")).strip_edges()
-	var spawned_faction_id := String(encounter.get("spawned_by_faction_id", "")).strip_edges()
-	var authored_hero := ContentService.get_hero(hero_id)
-	var authored_faction_id := String(authored_hero.get("faction_id", "")).strip_edges()
-	var resolved_hero := _enemy_commander_hero_template(encounter)
-	var sprite_asset_id := _hero_sprite_asset_id(resolved_hero)
-	var unit_id := _encounter_primary_unit_id(encounter)
-	var unit_icon_path := _encounter_overworld_icon_path(encounter)
-	var unit_icon_loaded := unit_icon_path != "" and _unit_art_texture(unit_icon_path) is Texture2D
-	var identity_encounter_asset_id := _encounter_identity_asset_id(encounter)
-	var identity_encounter_path := String(_object_asset_paths.get(identity_encounter_asset_id, ""))
-	var identity_encounter_loaded := identity_encounter_asset_id != "" and _object_texture_for_asset(identity_encounter_asset_id) is Texture2D
-	var faction_encounter_asset_id := _encounter_faction_asset_id(encounter)
-	var faction_encounter_path := String(_object_asset_paths.get(faction_encounter_asset_id, ""))
-	var faction_encounter_loaded := faction_encounter_asset_id != "" and _object_texture_for_asset(faction_encounter_asset_id) is Texture2D
-	var encounter_asset_id := _encounter_asset_id(encounter)
-	var encounter_asset_loaded := encounter_asset_id != "" and _object_texture_for_asset(encounter_asset_id) is Texture2D
-	var prefer_identity_landmark := bool(encounter.get("prefer_identity_landmark", false)) and identity_encounter_loaded
-	var tile := Vector2i(int(encounter.get("x", -1)), int(encounter.get("y", -1)))
-	var tile_rect := _tile_rect(_board_rect(), tile)
-	var ground_center := tile_rect.position + tile_rect.size * Vector2(0.50, _procedural_ground_center_y_factor("encounter"))
-	var presentation_extent := OBJECT_FACTION_ENCOUNTER_VISIBLE_EXTENT_TILES if prefer_identity_landmark or (sprite_asset_id == "" and (identity_encounter_loaded or faction_encounter_loaded)) else OBJECT_ENCOUNTER_VISIBLE_EXTENT_TILES
-	var hostile_layout := _hostile_actor_layout(tile_rect, ground_center, false, presentation_extent)
-	var hostile_marker_profile: Dictionary = hostile_layout.get("marker_profile", {})
-	return {
-		"placement_id": String(encounter.get("placement_id", "")),
-		"hero_id": hero_id,
-		"commander_faction_id": commander_faction_id,
-		"spawned_by_faction_id": spawned_faction_id,
-		"authored_faction_id": authored_faction_id,
-		"sprite_asset_id": sprite_asset_id,
-		"sprite_path": String(_object_asset_paths.get(sprite_asset_id, "")),
-		"primary_unit_id": unit_id,
-		"unit_icon_path": unit_icon_path,
-		"identity_encounter_asset_id": identity_encounter_asset_id,
-		"identity_encounter_path": identity_encounter_path,
-		"faction_encounter_asset_id": faction_encounter_asset_id,
-		"faction_encounter_path": faction_encounter_path,
-		"encounter_asset_id": encounter_asset_id,
-		"prefer_identity_landmark": prefer_identity_landmark,
-		"uses_commander_sprite": sprite_asset_id != "" and not prefer_identity_landmark,
-		"uses_identity_encounter_sprite": sprite_asset_id == "" and identity_encounter_loaded or prefer_identity_landmark,
-		"uses_faction_encounter_sprite": sprite_asset_id == "" and not identity_encounter_loaded and faction_encounter_loaded and not prefer_identity_landmark,
-		"uses_unit_icon_fallback": sprite_asset_id == "" and not identity_encounter_loaded and not faction_encounter_loaded and unit_icon_loaded and not prefer_identity_landmark,
-		"uses_encounter_sprite_fallback": sprite_asset_id == "" and not identity_encounter_loaded and not faction_encounter_loaded and not unit_icon_loaded and encounter_asset_loaded and not prefer_identity_landmark,
-		"hostile_treatment": HOSTILE_ACTOR_MARKER_MODEL,
-		"hostile_marker_profile": _hostile_actor_marker_validation_payload(hostile_marker_profile),
-		"visible_extent_tiles": OBJECT_ENCOUNTER_VISIBLE_EXTENT_TILES,
-		"faction_landmark_visible_extent_tiles": OBJECT_FACTION_ENCOUNTER_VISIBLE_EXTENT_TILES,
-		"grounding_model": OBJECT_PROCEDURAL_GROUNDING_MODEL,
-		"contact_model": OBJECT_PROCEDURAL_CONTACT_MODEL,
-	}
 
 func _hero_presentation_payload(tile: Vector2i, explored: bool) -> Dictionary:
 	if not explored:

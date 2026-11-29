@@ -4290,11 +4290,6 @@ func validation_set_spell_casting_enabled(enabled: bool) -> bool:
 	return _validation_spell_casting_enabled == enabled
 
 
-func validation_set_battle_resolution_routing_enabled(enabled: bool) -> bool:
-	_validation_battle_resolution_routing_enabled = enabled
-	return _validation_battle_resolution_routing_enabled == enabled
-
-
 func validation_set_max_spell_casts(max_casts: int) -> bool:
 	_validation_max_spell_casts = max(0, int(max_casts))
 	return _validation_max_spell_casts == max(0, int(max_casts))
@@ -4351,17 +4346,6 @@ func validation_active_play_settings_dialog():
 
 func validation_return_to_menu() -> Dictionary:
 	return _on_menu_pressed()
-
-
-func validation_active_play_return_snapshot() -> Dictionary:
-	return {
-		"last_result": _last_return_to_menu_result.duplicate(true),
-		"visible_message": _last_message,
-		"focus_owner": _return_to_menu_focus_owner_name(),
-		"request_count": _validation_return_to_menu_request_count,
-		"scenario_id": _session.scenario_id,
-		"resume_target": SaveService.resume_target_for_session(_session),
-	}
 
 
 func _return_to_menu_focus_owner_name() -> String:
