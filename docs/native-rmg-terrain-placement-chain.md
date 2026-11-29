@@ -103,7 +103,7 @@ Source evidence for this update:
 - `.artifacts/rmg_recovery/ghidra_terrain_4bc928_dump_20260627/target_004bc928_FUN_004bc928.txt`
 - `.artifacts/rmg_recovery/ghidra_visual_selector_dump_20260615/caller_004bb681_FUN_004bb681.txt`
 - `.artifacts/rmg_recovery/ghidra_terrain_direction_table_5a5028_20260627/table_005a5028.txt`
-- `src/gdextension/src/legacy_h3maped_small_rmg_inspection_ledger.cpp` (`h3maped_road_line_visit_458e61_report`, recovered `0x5a5028..0x5a5068` records and `0x4bf38b..0x4bf3f3` initializer)
+- `archive/native-rmg-legacy-sources-2026-11-29/legacy_h3maped_small_rmg_inspection_ledger.cpp` (`h3maped_road_line_visit_458e61_report`, recovered `0x5a5028..0x5a5068` records and `0x4bf38b..0x4bf3f3` initializer)
 
 Checkpoint 2 is still not complete because later relation/object generated-cell mutation caller order is not yet source-owned:
 

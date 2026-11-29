@@ -140,7 +140,7 @@ Addresses:
 Evidence:
 
 - `.artifacts/rmg_recovery/ghidra_phase_frontier_decompile_20260611/target_004a3f27_FUN_004a3f27.txt`
-- `src/gdextension/src/archived_h3maped_small_rmg_inspection_ledger_20260513.cpp::terrain_cell_writeout_4a3f27_report`
+- `archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_inspection_ledger_20260513.cpp::terrain_cell_writeout_4a3f27_report`
 
 Native implementation:
 
@@ -189,7 +189,7 @@ Evidence:
 - `.artifacts/rmg_recovery/ghidra_visual_selector_dump_20260615/caller_004bcfc3_FUN_004bcfc3.txt`
 - `.artifacts/rmg_recovery/ghidra_visual_selector_dump_20260615/target_004bce6d_FUN_004bce6d.txt`
 - `.artifacts/rmg_recovery/ghidra_visual_selector_dump_20260615/target_004bad0f_FUN_004bad0f.txt`
-- `src/gdextension/src/archived_h3maped_small_rmg_inspection_ledger_20260513.cpp::terrain_cell_writeout_4a3f27_report`
+- `archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_inspection_ledger_20260513.cpp::terrain_cell_writeout_4a3f27_report`
 - `docs/native-rmg-terrain-placement-chain.md`
 
 Native implementation:

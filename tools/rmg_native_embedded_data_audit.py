@@ -6,9 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_FILES = [
-    ROOT / "src/gdextension/src/archived_h3maped_small_rmg_legacy_proxy_20260618.cpp",
-    ROOT / "src/gdextension/src/archived_h3maped_small_rmg_embedded_data.hpp",
-    ROOT / "src/gdextension/src/archived_h3maped_small_rmg_embedded_data_legacy_proxy_20260618.cpp",
+    ROOT / "archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_legacy_proxy_20260618.cpp",
+    ROOT / "archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_embedded_data.hpp",
+    ROOT / "archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_embedded_data_legacy_proxy_20260618.cpp",
     ROOT / "src/gdextension/CMakeLists.txt",
 ]
 

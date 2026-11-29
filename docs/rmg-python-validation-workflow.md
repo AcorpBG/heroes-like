@@ -140,9 +140,9 @@ uses the owned H3M payload projection and does not reintroduce the old
 proxy/reconstruction path. Public package/session generation remains blocked
 outside the controlled authority case. The old proxy/reconstruction port is
 archived as
-`src/gdextension/src/archived_h3maped_small_rmg_legacy_proxy_20260618.cpp`, its
+`archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_legacy_proxy_20260618.cpp`, its
 proxy catalogs are archived as
-`src/gdextension/src/archived_h3maped_small_rmg_embedded_data_legacy_proxy_20260618.cpp`,
+`archive/native-rmg-legacy-sources-2026-11-29/archived_h3maped_small_rmg_embedded_data_legacy_proxy_20260618.cpp`,
 and neither is linked into native targets. The GDScript compatibility shim also
 returns a blocked result instead of running its old foundation generator, no
 longer carries private `_generate_*` reconstruction helpers, no longer exposes
