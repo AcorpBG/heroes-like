@@ -182,9 +182,36 @@ unchanged.
 
 ## Open follow-ups (not fixed here)
 
-- The final H3M header differs from H3MapEd in main-town designation and player slot
-  6 (m010), and the definition table differs in order and count. Tiles and objects
-  are unaffected.
+- **Closed 2026-11-29 (`native-rmg-header-object-table-drift-20261120`): not a
+  generator drift.** The header and definition-table differences seen on m010 are what
+  H3MapEd's Save As adds to the generator's own stream; the native generator writes
+  the stream.
+  - **Generator stream.** The native final payload equals H3MapEd's raw final stream
+    (`final_payload.bin` of the 24 retained captures listed in
+    `tools/rmg_retained_authority_audit.py`) byte for byte in 24 of 24 cases, header
+    and definition table included, with `AURELION_RMG_H3MAPED_STRICT=1`.
+  - **What Save As changes** (seed 59, Small, two humans, weak: H3MapEd's raw stream
+    against its own saved file `small_seed59_clean_saved_h3m_20260715a`; tiles, object
+    order and every object body are equal):
+    - each active slot's main-town faction byte holds the town object's faction where
+      the stream has 255;
+    - inactive slots keep stale bytes at offsets 1 and 4 of their 13 where the stream
+      has zeros;
+    - the two fixed leading definitions are the editor's rows (`AVLholg0.def` and other
+      terrain masks for `AVWmrnd0.def`) and the rest is in order of first use where the
+      stream has the generator's catalogue order; no object uses the two fixed rows;
+    - 124 zero bytes follow the event count.
+  - **All 72 saved references** against the native stream (strict): in the 65 rows
+    whose objects match, the header differs only in those two slot fields (the saved
+    byte equals the town object's faction in 236 of 236 active slots) and the
+    definition table only in those two rows and its order. Seven two-level rows also
+    list the same objects in another order. The seven rows with other town coordinates
+    are rows whose maps differ (the sweep's known non-exact rows), not a header issue.
+  - **Play.** The game reads each slot's active flags, main-town flag and coordinates
+    (`runtime_start_tile_for_slot`, `map_generation.cpp`); they are equal. It reads
+    neither the main-town faction byte nor the definition table's order. No function
+    is unrecovered here: the editor's save routine is outside the generator and is not
+    modelled.
 - Fixed separately (`rmg-launch-keeps-guard-strength-20261017`): the size-default launch
   path dropped the guard strength, so the AI match runner's weak and strong maps ran
   as normal.
