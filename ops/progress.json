@@ -3,10 +3,10 @@
  "taskId": "10236",
  "status": "in_progress",
  "currentPhase": "phase-6-production-alpha-layer",
- "currentSliceId": "tests-quarantined-authored-harness-delete-20261129",
- "currentSliceTitle": "Deleted the 227 tests that load archived authored content, directly or through another test (619 files, about 77,800 lines), and the 131 screen functions only they called. One stays for a generator tool.",
+ "currentSliceId": "native-rmg-legacy-sources-archive-20261129",
+ "currentSliceTitle": "Code review finding 1: the ten uncompiled archived generator sources (214,000 lines) moved from src/gdextension/src to archive/native-rmg-legacy-sources-2026-11-29, kept; five tools and four docs follow.",
  "currentSliceStatus": "completed",
- "updatedAt": "2026-11-29T18:56:36Z",
+ "updatedAt": "2026-11-29T19:03:34Z",
  "rules": "AGENTS.md, \"Project files\"; python tools/progress.py",
  "archives": {
   "plan": "docs/plan-history/",
@@ -17,6 +17,13 @@
   ]
  },
  "plannedSlices": [
+  {
+   "id": "native-rmg-legacy-sources-archive-20261129",
+   "status": "completed",
+   "completedAt": "2026-11-29",
+   "summary": "Code review finding 1: the ten uncompiled archived generator sources (214,000 lines) moved from src/gdextension/src to archive/native-rmg-legacy-sources-2026-11-29, kept; five tools and four docs follow.",
+   "commit": "b6ac08f3e"
+  },
   {
    "id": "tests-quarantined-authored-harness-delete-20261129",
    "status": "completed",

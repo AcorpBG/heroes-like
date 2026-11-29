@@ -65,6 +65,7 @@ None open.
 
 ## Recently completed
 
+- 2026-11-29 `native-rmg-legacy-sources-archive-20261129` (b6ac08f3e): Code review finding 1: the ten uncompiled archived generator sources (214,000 lines) moved from src/gdextension/src to archive/native-rmg-legacy-sources-2026-11-29, kept; five tools and four docs follow.
 - 2026-11-29 `tests-quarantined-authored-harness-delete-20261129` (e05966c75): Deleted the 227 tests that load archived authored content, directly or through another test (619 files, about 77,800 lines), and the 131 screen functions only they called. One stays for a generator tool.
 - 2026-11-29 `content-row-per-line-json-20261129` (78f1ea17d): content/units.json, encounters.json and the two unit manifests are stored one record per line through the shared tools/content_json.py, which their seven writer tools now use. Data identical; a balance edit is a one-line diff.
 - 2026-11-29 `cleanup-dead-gdscript-functions-20261129` (8138b2c4a): Deleted 190 functions in scripts/ and scenes/ whose name occurs nowhere else in tracked code, scenes, content, tools, tests or skills (2,729 lines, about half of them validation hooks). Campaign files untouched.
