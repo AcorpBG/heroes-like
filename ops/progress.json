@@ -3,10 +3,10 @@
  "taskId": "10236",
  "status": "in_progress",
  "currentPhase": "phase-6-production-alpha-layer",
- "currentSliceId": "content-row-per-line-json-20261129",
- "currentSliceTitle": "content/units.json, encounters.json and the two unit manifests are stored one record per line through the shared tools/content_json.py, which their seven writer tools now use. Data identical; a balance edit is a one-line diff.",
+ "currentSliceId": "tests-quarantined-authored-harness-delete-20261129",
+ "currentSliceTitle": "Deleted the 227 tests that load archived authored content, directly or through another test (619 files, about 77,800 lines), and the 131 screen functions only they called. One stays for a generator tool.",
  "currentSliceStatus": "completed",
- "updatedAt": "2026-11-29T18:13:12Z",
+ "updatedAt": "2026-11-29T18:56:36Z",
  "rules": "AGENTS.md, \"Project files\"; python tools/progress.py",
  "archives": {
   "plan": "docs/plan-history/",
@@ -17,6 +17,13 @@
   ]
  },
  "plannedSlices": [
+  {
+   "id": "tests-quarantined-authored-harness-delete-20261129",
+   "status": "completed",
+   "completedAt": "2026-11-29",
+   "summary": "Deleted the 227 tests that load archived authored content, directly or through another test (619 files, about 77,800 lines), and the 131 screen functions only they called. One stays for a generator tool.",
+   "commit": "e05966c75"
+  },
   {
    "id": "content-row-per-line-json-20261129",
    "status": "completed",
