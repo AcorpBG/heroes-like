@@ -210,7 +210,8 @@ Slice `mireclaw-troops-for-gold-20261128`. The owner asked for a trace of Mirecl
   - In the content a week of tier I–II lines gives it 157.6 rated strength per 1,000 gold; the other towns 125.0–133.0; 145.4 before this change. Tiers III–V: 125.8, 118.8 and 100.1 against 115.6, 110.1 and 92.0 before.
   - The change was made for a weakness the hand-over then fixed, and stayed on top of it. All twenty units are back at their growth and prices before `2b843bcb1`; the hand-over stays.
   - Arena, 4,500 fights on the same dice: Mireclaw 57.1% → 48.1%, the others +1.4 to +2.2 each.
-  - Not measured in whole games (owner's choice: pushed without a replay). The old troop numbers with the hand-over have never been played, and Mireclaw's tier I–II lines remain the cheapest for their strength.
+  - Pushed without a replay (owner's choice) and measured on the next bank. Mireclaw's tier I–II lines remain the cheapest for their strength.
+  - **On untouched maps** (fresh 1,200 on `ca1125802`, plan seed 283593809; 1,199 decided, median day 73, m009 at the cap, a 6P XL two-level game). Veilmourn 102.4% (96.4–108.4), Sunvault 101.5% (95.2–107.6), Thornwake 101.2% (95.2–107.2), Brasshollow 99.7% (93.8–105.7), Mireclaw 98.0% (92.2–103.9), Embercourt 97.3% (91.4–103.1): every range holds 100%. Mireclaw wins 179 where 200 is fair; land maps 101.8%, water 94.1%; five and six players on XL 97.8% and 100.4%. Against the other living sides it is 1.06–1.07 times as strong on days 8 and 15 below XL and 1.09–1.10 on XL (1.13–1.14 before) and 0.96–0.97 on days 29–43 (1.02–1.05). Embercourt wins 198 games and 38 on XL where 50 is fair (33, 33 and 34 in the three banks before).
 
 ## Embercourt traced: it loses the even final duels (2026-11-28)
 
