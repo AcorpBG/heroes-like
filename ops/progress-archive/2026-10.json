@@ -1,6 +1,692 @@
 {
  "plannedSlices": [
   {
+   "id": "ai-split-strength-raider-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "Sightings keep place and reach; a lost town notes its taker. For 3 days lone heroes avoid a raider, field armies join against one the main army can't beat, and it keeps after one it can. The batch's 9 capped seeds all end.",
+   "commit": "74a821d50"
+  },
+  {
+   "id": "native-rmg-all-seats-human-8xm8-links-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "Random maps give H3MapEd every seat as human-or-computer, so the one-human Gauntlet (45 of 400 XL batch maps, 6 towns) is gone; the game picks its human seat after projection. 8XM8 uses Rmg.txt's intended links.",
+   "commit": "fe8b88e66"
+  },
+  {
+   "id": "ai-random-waygates-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "AI portals keep exits on both levels; random waygates are rolled as for the human and routed at a day per likely miss; Chartmakers worth the unseen share of their level reveal it. m283 (capped, waygates and charts unused) ends on day 224.",
+   "commit": "322605108"
+  },
+  {
+   "id": "ai-level-shuttle-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "Three days after crossing a gate a hero takes another only toward its errand; walking to a gate its goal is the destination; hostile heroes beyond count only if reached that day. Crossings back within 3 days 50% -> 27% on 8 XL replays.",
+   "commit": "7f4827ad2"
+  },
+  {
+   "id": "ai-reinforce-any-army-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "Couriers hand troops to the main or a field army by pooled seven-slot gain; errands take pickups on the way; own-town troops worth what they let an army beat; multi-gate routes to own towns for every hero. 8 XL replays all end, days 140-314.",
+   "commit": "9baf97ec9"
+  },
+  {
+   "id": "ai-rear-garrisons-reach-heroes-20261029",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "Own towns holding troops and the main army count however far, past gates too; couriers search 12 days for them; pickups and hand-overs uncapped; field roles kept a week. 8 XL replays all end (3 capped on main), days 118-254.",
+   "commit": "2f61d5050"
+  },
+  {
+   "id": "ai-vetoed-hero-fight-calls-field-armies-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-29",
+   "summary": "A rival hero the main army's preview loses to needs the main army's power plus what the rival keeps, x1.3, so field armies join. m566 (10-28 batch) is won on day 317, not capped; six capped XL seeds unchanged.",
+   "commit": "30a4147a3"
+  },
+  {
+   "id": "native-rmg-repair-rare-mine-game-shape-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-28",
+   "summary": "Repair check, step 0 and joins give every mine the game's 3x2 shape again (c7d831eae's rare-mine rule reverted). 1,200 maps: 158 flagged, all repair to none; m231 is won on day 82 instead of the 320-day cap.",
+   "commit": "2ff51cd1c"
+  },
+  {
+   "id": "ai-unseen-hero-blocks-known-town-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-28",
+   "summary": "Rival heroes out of sight whose zone stands first on the way to a known town are targets (_candidate, _war_paths); m215 of the 10-28 batch is decided on day 189 instead of the 320-day cap.",
+   "commit": "7638f4313"
+  },
+  {
+   "id": "native-rmg-repair-rare-mine-body-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-28",
+   "summary": "The 0x4ab6ac river search may end empty as in H3MapEd. Its rule giving rare mines their H3 body in the repair was wrong (the game blocks every mine 3x2) and is reverted by native-rmg-repair-rare-mine-game-shape-20261028.",
+   "commit": "c7d831eae"
+  },
+  {
+   "id": "native-rmg-repair-monolith-doors-boatless-water-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-28",
+   "summary": "Cut-off repair joins monolith ends to their zone; the town check blocks water with no boat or shipyard dock. 1,200 batch maps: 15 towns cut off on 4 maps, now 0; 72-reference sweep unchanged.",
+   "commit": "a07384b67"
+  },
+  {
+   "id": "tavern-any-faction-heroes-20261028",
+   "status": "completed",
+   "completedAt": "2026-10-28",
+   "summary": "Every town tavern and Wayfarer Lodge draws its own weekly pair from every faction's free heroes (own faction 20:1); human and AI hire from them; the lodge's four-hero limit is gone. Six capped XL seeds decided, leaders up to 43 heroes.",
+   "commit": "b809bf378"
+  },
+  {
+   "id": "native-rules-gdscript-only-rules-20261027",
+   "status": "completed",
+   "completedAt": "2026-10-27",
+   "summary": "AiSeatRules is native (ai_seat_rules.cpp), one copy with match_sim_cli; the unused field-transfer list and its test are deleted; create_session and the authored browser wait for the scenario rework. Six seeds identical to main.",
+   "commit": "48a58abda"
+  },
+  {
+   "id": "ai-inert-raid-leftovers-20261027",
+   "status": "completed",
+   "completedAt": "2026-10-27",
+   "summary": "Border Warden gives only scouting radius; the knobs enemy_pressure_bonus, raid_threshold_offset and raid_pillage_multiplier, scale_raid_pillage, the raid threshold forecast and the posture risk items are gone. Six seeds identical to main.",
+   "commit": "7ecff2279"
+  },
+  {
+   "id": "tooling-project-files-cleanup-20261027",
+   "status": "completed",
+   "completedAt": "2026-10-27",
+   "summary": "AGENTS.md rewritten to about half its size; PLAN.md and progress.json restarted within budgets, the old ones archived; `tools/progress.py` replaces the server skill; the core suite checks the budgets."
+  },
+  {
+   "id": "world-services-tavern-prison-intelligence-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Implement field Tavern, Prison rescue and kingdom intelligence."
+  },
+  {
+   "id": "world-services-field-economy-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Implement Hill Fort, Black Market and Freelancer Guild field services."
+  },
+  {
+   "id": "tooling-battle-ai-arena-native-setup-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Battle AI arena without Godot: native content snapshot and setup."
+  },
+  {
+   "id": "reference-hero-support-transit-h3-mapping-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Illustrated HoMM3 to Aurelion hero-support and transit reference."
+  },
+  {
+   "id": "native-rmg-river-post-pass-vector-walk-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "River post-pass object walk follows H3MapEd's 0x4ac4ae index loop (XL 8P seed 72136 crash)."
+  },
+  {
+   "id": "evaluation-xl6p-water-strong-fresh120-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Fresh120 six-player XL two-level normal-water strong-guard evaluation."
+  },
+  {
+   "id": "evaluation-sunvault-arena-ablations-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Sunvault arena traces and isolated mechanic ablations."
+  },
+  {
+   "id": "evaluation-small2p-land-normal-strong1200-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "1200 Small2P games across normal and strong guards."
+  },
+  {
+   "id": "evaluation-medium2p-land-strong1200-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "1200 Medium2P land strong-guard games."
+  },
+  {
+   "id": "evaluation-large6p-choir-init-paired720-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Paired 720 six-player Large two-level strong-guard choir rerun."
+  },
+  {
+   "id": "balance-veilmourn-effective-hp-arena-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Effective Veilmourn HP and exact recorded battle arena check."
+  },
+  {
+   "id": "balance-sunvault-choir-initiative-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Sunvault choir-line base initiative reduction."
+  },
+  {
+   "id": "balance-scouting-landmark-vision-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Increase scouting and faction-site vision."
+  },
+  {
+   "id": "art-unit-icon-style-consistency-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Consistent clean creature icons for older base units."
+  },
+  {
+   "id": "art-faction-unit-backgrounds-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "Shared faction scenery behind unit portraits and UI icons."
+  },
+  {
+   "id": "ai-hero-hiring-entry-defense-20261026",
+   "status": "completed",
+   "completedAt": "2026-10-26",
+   "summary": "AI hero hiring by gold and exploration; town entry defenders fight with the garrison."
+  },
+  {
+   "id": "evaluation-mireclaw-ranged-only-hp-720-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Frozen 720-game rerun after removing Mireclaw melee HP buff."
+  },
+  {
+   "id": "evaluation-mireclaw-embercourt-hp-paired-720-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Paired 720-game HP buff comparison against controlled baseline."
+  },
+  {
+   "id": "evaluation-large6p-land-strong-fresh720-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Fresh-map Large 6P two-level land strong-guard balance batch."
+  },
+  {
+   "id": "evaluation-large6p-hp-growth-paired720-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Paired 720-map six-player rerun with HP and dwelling growth/gold changes."
+  },
+  {
+   "id": "evaluation-half-hp-buffs-sun-thorn-720-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "720-game reduced-buff and Sunvault/Thornwake nerf comparison."
+  },
+  {
+   "id": "diagnosis-veilmourn-sunvault-records-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Actual-record diagnosis of Veilmourn and Sunvault balance."
+  },
+  {
+   "id": "balance-veilmourn-brasshollow-hp-2pct-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Veilmourn and Brasshollow nominal 2% unit HP buff."
+  },
+  {
+   "id": "balance-mireclaw-ranged-cover-round10-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Balance round 10: Reed Cover for Mireclaw's two ranged lines."
+  },
+  {
+   "id": "balance-mireclaw-melee-hp-revert-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Restore Mireclaw melee HP to pre-buff values."
+  },
+  {
+   "id": "balance-mireclaw-embercourt-hp-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Mireclaw ranged/melee and Embercourt HP buffs."
+  },
+  {
+   "id": "balance-half-hp-buffs-sunvault-thornwake-nerf-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Halve Mireclaw/Embercourt HP buffs and reduce Sunvault/Thornwake HP."
+  },
+  {
+   "id": "balance-dwelling-pair-growth-gold-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "Even five same-role dwelling pairs with growth and gold."
+  },
+  {
+   "id": "ai-match-all-arrangements-fixed-rolls-20261025",
+   "status": "completed",
+   "completedAt": "2026-10-25",
+   "summary": "AI batch full faction arrangements and fixed hero/army rolls."
+  },
+  {
+   "id": "native-rules-phase8-ai-speed-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Phase 8: AI turn speed on large and extra large maps."
+  },
+  {
+   "id": "native-rules-phase8-12-buffers-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Phase 8.12: State node buffers freed on reset."
+  },
+  {
+   "id": "native-rules-phase8-11-spatial-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Phase 8.11: cheaper spatial index rebuilds."
+  },
+  {
+   "id": "native-rules-phase8-10-keyindex-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Phase 8.10: the key index for Int and Vector2i keys."
+  },
+  {
+   "id": "native-rules-phase8-09-fold-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Phase 8.9: one copy of the package code."
+  },
+  {
+   "id": "balance-sunvault-round-8-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Balance round 8: Sunvault's Aurora Relay and Harrier harries removed."
+  },
+  {
+   "id": "balance-mireclaw-snare-t3-sunvault-cost-round9-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Balance round 9: Mireclaw snare payoff and viable T3 choices; Sunvault ranged prices."
+  },
+  {
+   "id": "ai-match-native-process-pool-20261024",
+   "status": "completed",
+   "completedAt": "2026-10-24",
+   "summary": "Native AI batch process pool with desktop preset and worker recycling."
+  },
+  {
+   "id": "native-rules-phase8-runner-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Native rules Phase 8: a match runner without Godot."
+  },
+  {
+   "id": "native-rules-phase8-08-generation-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.8: generation in the runner."
+  },
+  {
+   "id": "native-rules-phase8-07-packages-setup-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.7: packages and setup without Godot."
+  },
+  {
+   "id": "native-rules-phase8-06-batch-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.6: ai_match_batch.py on the runner."
+  },
+  {
+   "id": "native-rules-phase8-05-proof-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.5: the runner's proof on the six seeds."
+  },
+  {
+   "id": "native-rules-phase8-04-runner-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.4: match_sim_cli from Godot-prepared sessions."
+  },
+  {
+   "id": "native-rules-phase8-03-statics-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.3: statics as native state in the runner."
+  },
+  {
+   "id": "native-rules-phase8-02-math-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.2: D4 option B, one pow/exp/log."
+  },
+  {
+   "id": "native-rules-phase8-01-elimination-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 8.1: the AI-match elimination day native."
+  },
+  {
+   "id": "native-rules-phase7-one-copy-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Native rules Phase 7: every rule native, one copy."
+  },
+  {
+   "id": "native-rules-phase7-15-one-copy-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.15: one copy."
+  },
+  {
+   "id": "native-rules-phase7-13-map-editor-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.13: the map editor's rules."
+  },
+  {
+   "id": "native-rules-phase7-12-saves-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.12: saves."
+  },
+  {
+   "id": "native-rules-phase7-11-setup-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.11: game setup."
+  },
+  {
+   "id": "native-rules-phase7-10-content-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.10: content loading."
+  },
+  {
+   "id": "native-rules-phase7-09-battle-screen-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.9: the battle screen."
+  },
+  {
+   "id": "native-rules-phase7-08-panels-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.8: overworld, town and hero panels."
+  },
+  {
+   "id": "native-rules-phase7-07-day-human-outcome-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.7: the day's human paths and the outcome screen."
+  },
+  {
+   "id": "native-rules-phase7-06-town-actions-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.6: town actions."
+  },
+  {
+   "id": "native-rules-phase7-05-heroes-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.5: hero transfers, rendezvous, garrison, tavern, artifacts."
+  },
+  {
+   "id": "native-rules-phase7-04-overworld-spells-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.4: overworld spells."
+  },
+  {
+   "id": "native-rules-phase7-03-context-actions-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.3: context and site actions."
+  },
+  {
+   "id": "native-rules-phase7-02-move-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.2: the move and its arrival."
+  },
+  {
+   "id": "native-rules-phase7-01-routes-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 7.1: the human route search native."
+  },
+  {
+   "id": "native-rules-phase6-random-opponents-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6: random skirmish opponents."
+  },
+  {
+   "id": "native-rules-phase6-p5-variant-digest-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6 P6-5: the per-day digest as the Variant hash."
+  },
+  {
+   "id": "native-rules-phase6-p4-session-handle-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6 P6-4: the native session across days."
+  },
+  {
+   "id": "native-rules-phase6-p3-day-call-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6 P6-3: end_turn as one native call."
+  },
+  {
+   "id": "native-rules-phase6-p2-map-corpus-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6 P6-2: a map corpus."
+  },
+  {
+   "id": "native-rules-phase6-p1-matches-per-process-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6 P6-1: several matches per Godot process."
+  },
+  {
+   "id": "native-rules-phase6-match-throughput-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6: Variant day digest, the day as one native call, a kept session handle, several matches per process, a map corpus. Closed on 2026-10-27, after its slices."
+  },
+  {
+   "id": "native-rules-phase6-faction-setup-20261023",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 6: the generator's faction setup and rotated maps."
+  },
+  {
+   "id": "native-rules-phase2-battle-tool-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-23",
+   "summary": "Phase 2: one payload builder, the AI preview as one native call, `battle_sim_cli` behind the arena and tuner, battles native only; G2 met. Closed on 2026-10-27, after its four slices."
+  },
+  {
+   "id": "native-rules-phase5-10-day-validate-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native day processing 10: the day switch's validating shadow check."
+  },
+  {
+   "id": "native-rules-phase5-09-finalize-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native day processing 09: _finalize_* for human battles."
+  },
+  {
+   "id": "native-rules-phase4-faction-turn-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native overworld AI faction turn (Phase 4)."
+  },
+  {
+   "id": "native-rules-phase4-04-exit-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Phase 4: exit and merge."
+  },
+  {
+   "id": "native-rules-phase4-03-battles-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Phase 4: battles inside the turn native."
+  },
+  {
+   "id": "native-rules-phase4-02-rare-paths-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Phase 4: the paths the six seeds do not run."
+  },
+  {
+   "id": "native-rules-phase4-01-day-call-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Phase 4: the computer players' day in one native call."
+  },
+  {
+   "id": "native-rules-phase4-00-runtime-fill-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Phase 4 runtime: backed containers filled on repeated reads."
+  },
+  {
+   "id": "native-rules-phase2-d-exit-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native rules Phase 2d: the GDScript battle copies deleted."
+  },
+  {
+   "id": "native-rules-phase2-c-battle-tool-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native rules Phase 2c: the battle tool for the tuner."
+  },
+  {
+   "id": "native-rules-phase2-b-payload-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native rules Phase 2b: the payload builder for every caller."
+  },
+  {
+   "id": "native-rules-phase2-a-preview-20261022",
+   "status": "completed",
+   "completedAt": "2026-10-22",
+   "summary": "Native rules Phase 2a: the AI's battle preview as one native call."
+  },
+  {
+   "id": "native-rules-shared-runtime-main-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Shared C++ rules runtime on main."
+  },
+  {
+   "id": "native-rules-phase5-day-processing-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing (Phase 5)."
+  },
+  {
+   "id": "native-rules-phase5-08-exit-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 08: exit and the single merge."
+  },
+  {
+   "id": "native-rules-phase5-07-day-boundary-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 07: one native call each side of the AI turn."
+  },
+  {
+   "id": "native-rules-phase5-06-normalize-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 06: overworld normalize."
+  },
+  {
+   "id": "native-rules-phase5-05-scenario-elimination-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 05: scenario evaluation and elimination."
+  },
+  {
+   "id": "native-rules-phase5-04-enemy-states-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 04: enemy states and commander rosters."
+  },
+  {
+   "id": "native-rules-phase5-03-hero-commit-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 03: hero commit."
+  },
+  {
+   "id": "native-rules-phase5-02-economy-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 02: town and site economy."
+  },
+  {
+   "id": "native-rules-phase5-01-boundary-fog-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native day processing 01: day engine boundary and fog."
+  },
+  {
+   "id": "native-rules-phase3-search-kernel-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native AiHeroRules._search kernel (Phase 3)."
+  },
+  {
+   "id": "native-rules-phase3-ai-targets-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native AiHeroRules._best_candidate and _gate_candidate (Phase 3)."
+  },
+  {
+   "id": "native-rules-phase1-04c-native-board-cache-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native battle engine 04c: a native board-read cache, then G1 on standard with Phases 3 and 5 paused."
+  },
+  {
+   "id": "native-rules-phase1-04b-memos-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native battle engine 04b: the GDScript memos layers 1-4 rely on, then G1 on standard."
+  },
+  {
+   "id": "native-rules-phase1-01b-g1-projection-20261021",
+   "status": "completed",
+   "completedAt": "2026-10-21",
+   "summary": "Native battle engine 01b: G1 projected on layer 1, value-layer speed-up if needed."
+  },
+  {
    "id": "tooling-ai-match-speed-round2-20261020",
    "status": "completed",
    "completedAt": "2026-10-20",
