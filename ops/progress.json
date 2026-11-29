@@ -3,10 +3,10 @@
  "taskId": "10236",
  "status": "in_progress",
  "currentPhase": "phase-6-production-alpha-layer",
- "currentSliceId": "native-rmg-legacy-sources-archive-20261129",
- "currentSliceTitle": "Code review finding 1: the ten uncompiled archived generator sources (214,000 lines) moved from src/gdextension/src to archive/native-rmg-legacy-sources-2026-11-29, kept; five tools and four docs follow.",
+ "currentSliceId": "tests-unrun-screen-art-rules-delete-20261129",
+ "currentSliceTitle": "Code review finding 2, rest: 96 tests no runner reached (screen, art, rules and timing reports, four packaged twins) deleted with 66 production functions only they called. Packaging, art-tool and generator-tool tests stay.",
  "currentSliceStatus": "completed",
- "updatedAt": "2026-11-29T19:03:34Z",
+ "updatedAt": "2026-11-29T19:46:01Z",
  "rules": "AGENTS.md, \"Project files\"; python tools/progress.py",
  "archives": {
   "plan": "docs/plan-history/",
@@ -17,6 +17,13 @@
   ]
  },
  "plannedSlices": [
+  {
+   "id": "tests-unrun-screen-art-rules-delete-20261129",
+   "status": "completed",
+   "completedAt": "2026-11-29",
+   "summary": "Code review finding 2, rest: 96 tests no runner reached (screen, art, rules and timing reports, four packaged twins) deleted with 66 production functions only they called. Packaging, art-tool and generator-tool tests stay.",
+   "commit": "e7d2d84c7"
+  },
   {
    "id": "native-rmg-legacy-sources-archive-20261129",
    "status": "completed",
