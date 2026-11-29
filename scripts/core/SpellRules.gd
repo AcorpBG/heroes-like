@@ -148,115 +148,11 @@ static func spell_schema_report(spells: Array) -> Dictionary:
 		"records": records,
 	}
 
-static func adventure_spell_behavior(spell: Dictionary) -> Dictionary:
-	if spell.is_empty() or String(spell.get("context", "")) != CONTEXT_OVERWORLD:
-		return {}
-	var effect = spell.get("effect", {})
-	if not (effect is Dictionary):
-		return {}
-	var effect_type := String(effect.get("type", ""))
-	var hooks := []
-	var resolution_type := ""
-	var target_policy := ""
-	var public_effect := ""
-	match effect_type:
-		"restore_movement":
-			resolution_type = "movement_restore"
-			target_policy = "self_hero_movement_gap"
-			hooks.append("overworld_movement_restore")
-			hooks.append("mana_spend")
-			hooks.append("movement_clamp")
-			public_effect = "active hero movement recovery"
-		"reveal_radius":
-			resolution_type = "fog_reveal"
-			target_policy = "self_hero_reveal_radius"
-			hooks.append("overworld_fog_reveal")
-			hooks.append("mana_spend")
-			hooks.append("exploration_clamp")
-			public_effect = "active hero scouting reveal"
-		"map_effect":
-			resolution_type = "map_effect"
-			target_policy = "self_hero_map" if String(spell.get("target_mode", "")) == "self" else "map_tile"
-			hooks.append("overworld_map_effect")
-			hooks.append("mana_spend")
-			public_effect = "map spell"
-		_:
-			resolution_type = "unsupported"
-			target_policy = "unsupported"
-			public_effect = "unsupported adventure effect"
-	return {
-		"spell_id": String(spell.get("id", "")),
-		"name": String(spell.get("name", "")),
-		"school_id": spell_school_id(spell),
-		"tier": spell_tier(spell),
-		"primary_role": spell_primary_role(spell),
-		"role_categories": spell_role_categories(spell),
-		"effect_type": effect_type,
-		"target_mode": String(spell.get("target_mode", "")),
-		"target_policy": target_policy,
-		"resolution_type": resolution_type,
-		"runtime_hooks": hooks,
-		"public_effect": public_effect,
-		"map_mutation": "movement_only" if effect_type == "restore_movement" else ("fog_exploration" if effect_type == "reveal_radius" else ("map_effect" if effect_type == "map_effect" else "none")),
-	}
-
 static func adventure_spell_target_contract(hero_state: Dictionary, movement_state: Dictionary, spell: Variant) -> Dictionary:
 	return HumanEngine.native(&"SpellRules.adventure_spell_target_contract", [hero_state, movement_state, spell])
 
 static func adventure_spell_consequence_preview(hero_state: Dictionary, movement_state: Dictionary, spell: Variant) -> Dictionary:
 	return HumanEngine.native_writing(&"SpellRules.adventure_spell_consequence_preview", [hero_state, movement_state, spell])
-
-static func adventure_spell_behavior_report(spells: Array) -> Dictionary:
-	var errors := []
-	var records := []
-	var effect_type_counts := {}
-	var hook_counts := {}
-	var target_policy_counts := {}
-	for spell_value in spells:
-		if not (spell_value is Dictionary):
-			continue
-		var spell: Dictionary = spell_value
-		if String(spell.get("context", "")) != CONTEXT_OVERWORLD:
-			continue
-		var record := adventure_spell_behavior(spell)
-		if record.is_empty():
-			errors.append("Adventure spell %s did not produce behavior metadata." % String(spell.get("id", "")))
-			continue
-		records.append(record)
-		_increment_count(effect_type_counts, String(record.get("effect_type", "")))
-		_increment_count(target_policy_counts, String(record.get("target_policy", "")))
-		for hook in record.get("runtime_hooks", []):
-			_increment_count(hook_counts, String(hook))
-		if String(record.get("resolution_type", "")) == "unsupported":
-			errors.append("Adventure spell %s has unsupported behavior." % String(record.get("spell_id", "")))
-		if String(record.get("target_mode", "")) != "self":
-			errors.append("Adventure spell %s uses an unsupported target mode." % String(record.get("spell_id", "")))
-	for required_hook in ["overworld_movement_restore", "mana_spend", "movement_clamp"]:
-		if int(hook_counts.get(required_hook, 0)) <= 0:
-			errors.append("Missing adventure spell runtime hook %s." % required_hook)
-	if int(effect_type_counts.get("restore_movement", 0)) <= 0:
-		errors.append("Missing adventure spell restore_movement behavior.")
-	if int(target_policy_counts.get("self_hero_movement_gap", 0)) <= 0:
-		errors.append("Missing self-hero movement-gap target policy.")
-	if int(effect_type_counts.get("reveal_radius", 0)) <= 0:
-		errors.append("Missing adventure spell reveal_radius behavior.")
-	if int(target_policy_counts.get("self_hero_reveal_radius", 0)) <= 0:
-		errors.append("Missing self-hero reveal-radius target policy.")
-	for record in records:
-		var encoded := JSON.stringify(record).to_lower()
-		for leak_token in ["debug", "score", "internal"]:
-			if encoded.contains(leak_token):
-				errors.append("Adventure spell behavior record for %s leaks %s." % [String(record.get("spell_id", "")), leak_token])
-	return {
-		"ok": errors.is_empty(),
-		"schema_status": "adventure_spell_behavior_hooks_loaded",
-		"adventure_spell_count": records.size(),
-		"effect_type_counts": effect_type_counts,
-		"target_policy_counts": target_policy_counts,
-		"runtime_hook_counts": hook_counts,
-		"errors": errors,
-		"records": records,
-	}
 
 static func magic_artifact_economy_integration_report(
 	hero_state: Dictionary,

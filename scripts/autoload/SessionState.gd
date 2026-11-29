@@ -161,9 +161,6 @@ func consume_editor_return_snapshot() -> Dictionary:
 		"package_identity": package_identity,
 	}
 
-func editor_return_pending() -> bool:
-	return _editor_return_pending
-
 func restore_session(payload: Variant) -> SessionStateStoreScript.SessionData:
 	active_session = _normalized_session_copy(payload)
 	if not _active_session_matches_editor_working_copy(active_session):

@@ -23,7 +23,7 @@ This repository is for a full-production, release-bound fantasy strategy game in
 
 ## Authored maps, scenarios and campaigns are archived
 - Owner decisions, 2026-10-05 to 2026-10-10: every authored map, scenario and campaign is obsolete and will be redone. Until the owner selects that rework, don't add, fix, retune, rebalance, re-validate or select them, and don't make them playable. They are in `archive/authored-scenarios-2026-10-08/` (see its README); `ContentService` still loads them by id as hidden test setups.
-- Their tests are deleted (`docs/authored-scenarios-obsolete.md`). Tests that load one only as a harness are quarantined: don't run, fix or use them. Use generated maps.
+- Their tests are deleted, and so are the tests that loaded one only as a harness (`docs/authored-scenarios-obsolete.md`). `tests/battle_readability_regression.py` still loads one for a generator tool: don't run, fix or use it. Use generated maps.
 - Generated maps, shared content definitions and the scenario and campaign runtime code stay live.
 
 ## What counts as progress

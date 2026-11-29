@@ -3986,10 +3986,6 @@ func validation_press_continue() -> Dictionary:
 	return _last_continue_result.duplicate(true)
 
 
-func validation_set_battle_presentation_speed(speed: String) -> Dictionary:
-	return _set_battle_presentation_speed(speed)
-
-
 func validation_request_quick_resolve_confirmation() -> Dictionary:
 	return _on_quick_resolve_pressed()
 
@@ -4005,17 +4001,6 @@ func validation_confirm_quick_resolve_confirmation() -> Dictionary:
 		}
 	_on_quick_resolve_confirmed()
 	return _last_quick_resolve_confirmation_result.duplicate(true)
-
-
-func validation_reset_quick_resolve_confirmation_state() -> void:
-	FrontierVisualKit.hide_exclusive_dialog(_quick_resolve_confirmation_dialog)
-	_quick_resolve_confirmation_pending = false
-	_quick_resolve_confirmation_focus_origin = null
-	_last_quick_resolve_confirmation_result = {}
-	_validation_quick_resolve_confirmation_request_count = 0
-	_validation_quick_resolve_confirmation_cancel_count = 0
-	_validation_quick_resolve_confirmation_confirm_count = 0
-	_validation_quick_resolve_confirmation_perform_count = 0
 
 
 func validation_quick_resolve_confirmation_snapshot() -> Dictionary:
@@ -4048,13 +4033,6 @@ func validation_quick_resolve_confirmation_snapshot() -> Dictionary:
 		"last_result": _last_quick_resolve_confirmation_result.duplicate(true),
 		"checkpoint": validation_battle_resolution_checkpoint_snapshot(),
 	}
-
-
-func validation_reset_battle_playback_speed_state() -> void:
-	_last_battle_playback_speed_result = {}
-	_validation_battle_playback_speed_request_count = 0
-	_validation_battle_playback_speed_success_count = 0
-	_validation_battle_playback_speed_failure_count = 0
 
 
 func validation_battle_playback_speed_snapshot() -> Dictionary:
@@ -4223,18 +4201,6 @@ func validation_perform_action(action_id: String) -> Dictionary:
 	if not handled:
 		_refresh()
 	return _action_validation_response(action_id, result, _last_battle_resolution_routed if handled else false)
-
-
-func validation_request_withdrawal(action_id: String) -> Dictionary:
-	return _request_withdrawal_confirmation(action_id, _withdrawal_action_button(action_id))
-
-
-func validation_cancel_withdrawal() -> Dictionary:
-	return _cancel_withdrawal_confirmation()
-
-
-func validation_confirm_withdrawal() -> Dictionary:
-	return _on_withdrawal_confirmation_confirmed()
 
 
 func _action_validation_response(action_id: String, result: Dictionary, routed: bool) -> Dictionary:

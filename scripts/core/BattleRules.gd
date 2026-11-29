@@ -84,9 +84,6 @@ static func create_dwelling_guard_payload(session: SessionStateStoreScript.Sessi
 static func create_battle_payload(session: SessionStateStoreScript.SessionData, encounter_placement: Dictionary) -> Dictionary:
 	return BattleEngine.native_writing(&"BattleRules.create_battle_payload", [session, encounter_placement])
 
-static func normalize_battle_state_bridge(session) -> bool:
-	return normalize_battle_state(session)
-
 static func battle_payload_can_resume(session: SessionStateStoreScript.SessionData) -> bool:
 	return BattleEngine.native_writing(&"BattleRules.battle_payload_can_resume", [session])
 
@@ -305,40 +302,6 @@ static func describe_status(session: SessionStateStoreScript.SessionData) -> Str
 
 static func describe_entry_context(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"BattleRules.describe_entry_context", [session])
-
-static func describe_pressure(session: SessionStateStoreScript.SessionData) -> String:
-	if session == null or session.battle.is_empty():
-		return "Outcome pressure unavailable."
-	var battle = session.battle
-	var player_totals = _army_totals(battle, "player")
-	var enemy_totals = _army_totals(battle, "enemy")
-	var rounds_remaining = max(0, int(battle.get("max_rounds", 12)) - int(battle.get("round", 1)) + 1)
-	var lines = [
-		"Friendly line: %d stacks | %d units | %d HP" % [
-			int(player_totals.get("stacks", 0)),
-			int(player_totals.get("units", 0)),
-			int(player_totals.get("health", 0)),
-		],
-		"Enemy line: %d stacks | %d units | %d HP" % [
-			int(enemy_totals.get("stacks", 0)),
-			int(enemy_totals.get("units", 0)),
-			int(enemy_totals.get("health", 0)),
-		],
-		"Clock: %d rounds before stalemate" % rounds_remaining,
-	]
-	var battlefront_summary = _battlefield_identity_summary(battle)
-	if battlefront_summary != "":
-		lines.append("Battlefront: %s" % battlefront_summary)
-	var terrain_effect = _terrain_effect_brief(battle)
-	if terrain_effect != "":
-		lines.append("Terrain effect: %s" % terrain_effect)
-	var objective_pressure = _field_objective_pressure_summary(battle)
-	if objective_pressure != "":
-		lines.append("Objective pressure: %s" % objective_pressure)
-	lines.append("Pressure: %s" % _pressure_brief(session))
-	lines.append("Retreat: %s" % _withdrawal_pressure_label(battle, _battle_retreat_allowed(battle)))
-	lines.append("Surrender: %s" % _withdrawal_pressure_label(battle, _battle_surrender_allowed(battle)))
-	return "\n".join(lines)
 
 static func consume_tactical_briefing(session: SessionStateStoreScript.SessionData) -> String:
 	return HumanEngine.native_writing(&"BattleRules.consume_tactical_briefing", [session])

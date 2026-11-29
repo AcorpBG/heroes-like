@@ -353,39 +353,6 @@ func _safe_close_guard_target() -> Node:
 		return _validation_safe_close_guard_target
 	return get_tree().current_scene if get_tree() != null else null
 
-func validation_set_quit_suppressed(suppressed: bool) -> void:
-	_validation_quit_suppressed = suppressed
-
-func validation_set_safe_quit_reentrant_probe(enabled: bool) -> void:
-	_validation_safe_quit_reentrant_probe = enabled
-
-func validation_set_safe_close_guard_target(target: Node) -> void:
-	_validation_safe_close_guard_target = target
-
-func validation_reset_safe_quit_state() -> void:
-	_safe_quit_in_progress = false
-	_safe_quit_completed = false
-	_safe_quit_request_count = 0
-	_safe_quit_save_attempt_count = 0
-	_safe_quit_attempt_count = 0
-	_safe_quit_suppressed_count = 0
-	_safe_quit_last_source = ""
-	_safe_quit_last_result = {}
-	_safe_quit_visible_error = ""
-	_validation_safe_quit_reentrant_probe = false
-	_validation_safe_quit_reentrant_result = {}
-	_safe_close_guard_request_count = 0
-	_safe_close_guard_handled_count = 0
-	_safe_close_guard_bypass_request_count = 0
-	_safe_close_guard_bypass_consume_count = 0
-	_safe_close_guard_bypass_reject_count = 0
-	_safe_close_guard_in_progress = false
-	_safe_close_guard_bypass_active = false
-	_safe_close_guard_last_source = ""
-	_safe_close_guard_last_result = {}
-	_safe_close_guard_last_authorization = {}
-	_validation_safe_close_guard_target = null
-
 func validation_safe_quit_snapshot() -> Dictionary:
 	return {
 		"request_count": _safe_quit_request_count,
@@ -546,19 +513,6 @@ func _route_active_play_return(scene_path: String, reason: String) -> void:
 		_active_play_return_suppressed_route_count += 1
 		return
 	_change_scene(scene_path)
-
-func validation_set_active_play_return_routing_suppressed(suppressed: bool) -> void:
-	_validation_active_play_return_routing_suppressed = suppressed
-
-func validation_reset_active_play_return_state() -> void:
-	_active_play_return_request_count = 0
-	_active_play_return_save_attempt_count = 0
-	_active_play_return_save_failure_count = 0
-	_active_play_return_route_attempt_count = 0
-	_active_play_return_suppressed_route_count = 0
-	_active_play_return_last_result = {}
-	_active_play_return_last_route = {}
-	_active_play_return_last_runtime_issue = {}
 
 func validation_active_play_return_snapshot() -> Dictionary:
 	return {
@@ -754,9 +708,6 @@ func _record_battle_resolution_checkpoint_route(scene_path: String, reason: Stri
 		_battle_resolution_checkpoint_suppressed_route_count += 1
 		return false
 	return true
-
-func validation_set_battle_resolution_checkpoint_routing_suppressed(suppressed: bool) -> void:
-	_validation_battle_resolution_checkpoint_routing_suppressed = suppressed
 
 func validation_reset_battle_resolution_checkpoint_state() -> void:
 	_battle_resolution_checkpoint_request_count = 0
@@ -968,9 +919,6 @@ func consume_battle_resolution_overworld_presentation(surface: String) -> Dictio
 			return {}
 	pending["consumed"] = true
 	return pending.duplicate(true)
-
-func validation_pending_battle_resolution_overworld_presentation() -> Dictionary:
-	return _pending_battle_resolution_overworld_presentation.duplicate(true)
 
 func _clear_pending_battle_resolution_overworld_presentation() -> void:
 	_pending_battle_resolution_overworld_presentation = {}
@@ -1287,16 +1235,6 @@ func go_to_scenario_outcome() -> Dictionary:
 		_change_scene(SCENARIO_OUTCOME_SCENE)
 	return _scenario_outcome_last_result.duplicate(true)
 
-func validation_set_scenario_outcome_routing_suppressed(suppressed: bool) -> void:
-	_validation_scenario_outcome_routing_suppressed = suppressed
-
-func validation_reset_scenario_outcome_route_state() -> void:
-	_scenario_outcome_request_count = 0
-	_scenario_outcome_route_attempt_count = 0
-	_scenario_outcome_suppressed_route_count = 0
-	_scenario_outcome_last_result = {}
-	_scenario_outcome_last_route = {}
-
 func validation_scenario_outcome_route_snapshot() -> Dictionary:
 	return {
 		"request_count": _scenario_outcome_request_count,
@@ -1422,12 +1360,6 @@ func consume_load_resumed_presentation(surface: String) -> Dictionary:
 	pending["consumed"] = true
 	pending["consumed_surface"] = normalized_surface
 	return pending.duplicate(true)
-
-func validation_pending_load_resumed_presentation() -> Dictionary:
-	return _pending_load_resumed_presentation.duplicate(true)
-
-func validation_clear_pending_load_resumed_presentation() -> void:
-	_clear_pending_load_resumed_presentation()
 
 func _build_load_resumed_presentation(live_summary: Dictionary, session) -> Dictionary:
 	if session == null or not SaveService.can_load_summary(live_summary):
@@ -1595,24 +1527,6 @@ func validation_prepare_overworld_handoff_without_scene_change() -> Dictionary:
 	_note_overworld_handoff_step("go_to_overworld_scene_change_skipped_for_validation")
 	return {
 		"ok": true,
-		"save_before_transition_skipped": true,
-		"autosave_intent": autosave_intent,
-	}
-
-func validation_prepare_town_handoff_without_scene_change() -> Dictionary:
-	if not SessionState.has_playable_session():
-		return {"ok": false, "reason": "missing_session"}
-	var session := SessionState.ensure_active_session()
-	if session.scenario_status != "in_progress":
-		return {"ok": false, "reason": "scenario_not_in_progress"}
-	if not TownRulesScript.can_visit_active_town_bridge(session):
-		return {"ok": false, "reason": "invalid_town_visit"}
-	session.game_state = "town"
-	OverworldRulesScript.mark_runtime_normalized_transition_state(session)
-	var autosave_intent := _record_transition_autosave_skip(session, "go_to_town", "manual_or_end_turn_only")
-	return {
-		"ok": true,
-		"deferred_autosave": false,
 		"save_before_transition_skipped": true,
 		"autosave_intent": autosave_intent,
 	}

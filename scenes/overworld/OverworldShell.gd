@@ -10632,18 +10632,11 @@ func validation_set_debug_overlay_enabled(enabled: bool) -> Dictionary:
 	_set_debug_overlay_enabled(enabled)
 	return validation_debug_overlay_snapshot()
 
-func validation_set_placement_debug_overlay_enabled(enabled: bool) -> Dictionary:
-	_set_placement_debug_overlay_enabled(enabled)
-	return validation_placement_debug_overlay_snapshot()
-
 func validation_set_overworld_profile_log_enabled(enabled: bool, clear_existing: bool = false) -> Dictionary:
 	_profile_log_enabled = enabled
 	if clear_existing:
 		_profile_log_clear()
 	return validation_overworld_profile_log_snapshot()
-
-func validation_clear_overworld_profile_log() -> Dictionary:
-	return _profile_log_clear()
 
 func validation_overworld_profile_log_snapshot() -> Dictionary:
 	return {
@@ -10652,9 +10645,6 @@ func validation_overworld_profile_log_snapshot() -> Dictionary:
 		"absolute_path": ProjectSettings.globalize_path(OVERWORLD_PROFILE_LOG_PATH),
 		"record_count": _profile_log_record_count(),
 	}
-
-func validation_overworld_profile_log_record_count() -> int:
-	return _profile_log_record_count()
 
 func validation_overworld_profile_log_last_records(limit: int = 5) -> Array:
 	return _profile_log_last_records(limit)
@@ -11185,166 +11175,6 @@ func validation_click_tile(x: int, y: int) -> Dictionary:
 	snapshot["ok"] = true
 	return snapshot
 
-func validation_reset_controller_route_cursor() -> Dictionary:
-	_deactivate_controller_route_cursor(true, true)
-	_validation_controller_route_step_count = 0
-	_validation_controller_route_repeat_count = 0
-	_validation_controller_route_accept_count = 0
-	_validation_controller_route_cancel_count = 0
-	_validation_controller_route_blocked_count = 0
-	_validation_controller_route_primary_invocation_count = 0
-	_validation_controller_left_move_count = 0
-	_validation_controller_route_last_step = {}
-	_validation_controller_route_last_accept = {}
-	return validation_controller_route_cursor_snapshot()
-
-func validation_reset_gameplay_movement_input_state() -> Dictionary:
-	_clear_controller_move_state()
-	_validation_gameplay_movement_keyboard_blocked_count = 0
-	_validation_gameplay_movement_controller_blocked_count = 0
-	_validation_gameplay_movement_repeat_blocked_count = 0
-	_validation_controller_left_move_count = 0
-	_validation_gameplay_movement_last_blocked = {}
-	return validation_gameplay_movement_input_snapshot()
-
-func validation_controller_move_axis(axis: int, value: float) -> Dictionary:
-	var event := InputEventJoypadMotion.new()
-	event.axis = axis as JoyAxis
-	event.axis_value = clampf(value, -1.0, 1.0)
-	var consumed := _handle_controller_move_axis_input(event)
-	var snapshot := validation_gameplay_movement_input_snapshot()
-	snapshot["consumed"] = consumed
-	return snapshot
-
-func validation_controller_move_repeat() -> Dictionary:
-	if _controller_move_repeat_timer != null:
-		_controller_move_repeat_timer.stop()
-	_on_controller_move_repeat_timeout()
-	return validation_gameplay_movement_input_snapshot()
-
-func validation_set_end_turn_commit_in_progress(enabled: bool) -> Dictionary:
-	if enabled:
-		_on_overworld_interaction_owner_opened()
-	_end_turn_commit_in_progress = enabled
-	return validation_gameplay_movement_input_snapshot()
-
-func validation_set_debug_command_in_progress(enabled: bool) -> Dictionary:
-	if enabled:
-		_on_overworld_interaction_owner_opened()
-	_debug_command_in_progress = enabled
-	return validation_gameplay_movement_input_snapshot()
-
-func validation_gameplay_movement_input_snapshot() -> Dictionary:
-	var viewport := get_viewport()
-	var focus_owner := viewport.gui_get_focus_owner() if viewport != null else null
-	var movement_value: Variant = _session.overworld.get("movement", {}) if _session != null else {}
-	var movement: Dictionary = movement_value if movement_value is Dictionary else {}
-	var hero_tile := OverworldRules.hero_position(_session) if _session != null else Vector2i(-1, -1)
-	return {
-		"blocked_reason": _overworld_gameplay_movement_blocked_reason(),
-		"blocked_count": _validation_gameplay_movement_keyboard_blocked_count + _validation_gameplay_movement_controller_blocked_count,
-		"keyboard_blocked_count": _validation_gameplay_movement_keyboard_blocked_count,
-		"controller_blocked_count": _validation_gameplay_movement_controller_blocked_count,
-		"repeat_blocked_count": _validation_gameplay_movement_repeat_blocked_count,
-		"controller_move_count": _validation_controller_left_move_count,
-		"last_blocked": _validation_gameplay_movement_last_blocked.duplicate(true),
-		"controller_axis": {"x": _controller_move_axis.x, "y": _controller_move_axis.y},
-		"controller_direction": _debug_tile_payload(_controller_move_direction),
-		"repeat_timer_active": _controller_move_repeat_timer != null and not _controller_move_repeat_timer.is_stopped(),
-		"hero_tile": _debug_tile_payload(hero_tile),
-		"movement_current": int(movement.get("current", 0)),
-		"movement_max": int(movement.get("max", 0)),
-		"focus_owner": String(focus_owner.name) if focus_owner != null else "",
-		"hero_sheet_open": is_instance_valid(_hero_sheet) and _hero_sheet.visible,
-		"settings_open": _active_play_settings_dialog != null and _active_play_settings_dialog.is_open(),
-		"save_popup_open": _save_slot_picker != null and _save_slot_picker.get_popup().visible,
-		"manual_overwrite_open": _manual_save_overwrite_dialog != null and _manual_save_overwrite_dialog.visible,
-		"end_turn_confirmation_open": _end_turn_confirmation_dialog != null and _end_turn_confirmation_dialog.visible,
-		"end_turn_commit_in_progress": _end_turn_commit_in_progress,
-		"debug_active": _debug_command_in_progress,
-		"diagnostic_overlays_visible": _debug_overlay_enabled or _placement_debug_overlay_enabled,
-	}
-
-func validation_controller_route_axis(axis: int, value: float) -> Dictionary:
-	var event := InputEventJoypadMotion.new()
-	event.axis = axis as JoyAxis
-	event.axis_value = clampf(value, -1.0, 1.0)
-	var consumed := _handle_controller_route_axis_input(event)
-	var snapshot := validation_controller_route_cursor_snapshot()
-	snapshot["consumed"] = consumed
-	return snapshot
-
-func validation_controller_route_repeat() -> Dictionary:
-	if _controller_route_repeat_timer != null:
-		_controller_route_repeat_timer.stop()
-	_on_controller_route_repeat_timeout()
-	return validation_controller_route_cursor_snapshot()
-
-func validation_controller_route_accept() -> Dictionary:
-	var handled := false
-	if _controller_route_cursor_active and _controller_route_cursor_blocked_reason() == "":
-		_commit_controller_route_primary_action()
-		handled = true
-	elif _controller_route_cursor_active:
-		_validation_controller_route_blocked_count += 1
-	var snapshot := validation_controller_route_cursor_snapshot()
-	snapshot["handled"] = handled
-	return snapshot
-
-func validation_controller_route_cancel() -> Dictionary:
-	var handled := false
-	if _controller_route_cursor_active and _controller_route_cursor_blocked_reason() == "":
-		_cancel_controller_route_cursor()
-		handled = true
-	elif _controller_route_cursor_active:
-		_validation_controller_route_blocked_count += 1
-	var snapshot := validation_controller_route_cursor_snapshot()
-	snapshot["handled"] = handled
-	return snapshot
-
-func validation_controller_route_cursor_snapshot() -> Dictionary:
-	var hero_tile := OverworldRules.hero_position(_session) if _session != null else Vector2i(-1, -1)
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	var map_metrics := {}
-	if _map_view != null and _map_view.has_method("validation_view_metrics"):
-		map_metrics = _map_view.call("validation_view_metrics")
-	var blocked_reason := _controller_route_cursor_blocked_reason()
-	return {
-		"active": _controller_route_cursor_active,
-		"axis": {"x": _controller_route_axis.x, "y": _controller_route_axis.y},
-		"direction": _debug_tile_payload(_controller_route_direction),
-		"selected_tile": _debug_tile_payload(_selected_tile),
-		"hero_tile": _debug_tile_payload(hero_tile),
-		"camera_focus_tile": _duplicate_dictionary(map_metrics.get("camera_focus_tile", {})),
-		"camera_focus_tile_precise": _duplicate_dictionary(map_metrics.get("camera_focus_tile_precise", {})),
-		"route_preview": _duplicate_dictionary(map_metrics.get("route_preview", {})),
-		"primary_action": _current_primary_action().duplicate(true),
-		"step_count": _validation_controller_route_step_count,
-		"repeat_count": _validation_controller_route_repeat_count,
-		"accept_count": _validation_controller_route_accept_count,
-		"cancel_count": _validation_controller_route_cancel_count,
-		"blocked_count": _validation_controller_route_blocked_count,
-		"primary_action_invocation_count": _validation_controller_route_primary_invocation_count,
-		"left_move_count": _validation_controller_left_move_count,
-		"last_step": _validation_controller_route_last_step.duplicate(true),
-		"last_accept": _validation_controller_route_last_accept.duplicate(true),
-		"available": blocked_reason == "",
-		"blocked_reason": blocked_reason,
-		"repeat_timer_active": _controller_route_repeat_timer != null and not _controller_route_repeat_timer.is_stopped(),
-		"repeat_wait_seconds": _controller_route_repeat_timer.wait_time if _controller_route_repeat_timer != null else 0.0,
-		"focus_owner": String(focus_owner.name) if focus_owner != null else "",
-		"hero_sheet_open": is_instance_valid(_hero_sheet) and _hero_sheet.visible,
-		"settings_open": _active_play_settings_dialog != null and _active_play_settings_dialog.is_open(),
-		"save_popup_open": _save_slot_picker != null and _save_slot_picker.get_popup().visible,
-		"manual_overwrite_open": _manual_save_overwrite_dialog != null and _manual_save_overwrite_dialog.visible,
-		"end_turn_confirmation_open": _end_turn_confirmation_dialog != null and _end_turn_confirmation_dialog.visible,
-		"debug_active": _debug_command_in_progress,
-		"diagnostic_overlays_visible": _debug_overlay_enabled or _placement_debug_overlay_enabled,
-		"scenario_status": _session.scenario_status if _session != null else "",
-		"game_state": _session.game_state if _session != null else "",
-		"day": _session.day if _session != null else 0,
-	}
-
 func validation_hover_tile(x: int, y: int) -> Dictionary:
 	var tile := Vector2i(x, y)
 	if not _tile_in_bounds(tile):
@@ -11353,17 +11183,6 @@ func validation_hover_tile(x: int, y: int) -> Dictionary:
 	var snapshot := validation_snapshot()
 	snapshot["ok"] = true
 	return snapshot
-
-func validation_pan_map(dx: int, dy: int) -> Dictionary:
-	var before := _validation_map_viewport_state()
-	var changed := _pan_map(Vector2i(dx, dy))
-	var after := _validation_map_viewport_state()
-	return {
-		"ok": changed,
-		"changed": changed,
-		"before": before,
-		"after": after,
-	}
 
 func validation_focus_map_on_hero() -> Dictionary:
 	var before := _validation_map_viewport_state()
@@ -11555,9 +11374,6 @@ func validation_end_turn() -> Dictionary:
 func validation_request_end_turn() -> Dictionary:
 	return _on_end_turn_pressed()
 
-func validation_cancel_end_turn_confirmation() -> Dictionary:
-	return _cancel_end_turn_confirmation()
-
 func validation_confirm_end_turn() -> Dictionary:
 	return _on_end_turn_confirmation_confirmed()
 
@@ -11568,30 +11384,6 @@ func validation_set_end_turn_resolution_routing_enabled(enabled: bool) -> Dictio
 		"attempt_count": _validation_end_turn_resolution_attempt_count,
 		"last_route": _validation_last_end_turn_resolution_route.duplicate(true),
 	}
-
-func validation_reset_end_turn_confirmation_state() -> Dictionary:
-	_end_turn_confirmation_dialog.hide()
-	_pending_end_turn_confirmation = {}
-	_last_end_turn_confirmation_result = {}
-	_last_end_turn_rule_result = {}
-	_last_end_turn_autosave_result = {}
-	_last_end_turn_runtime_issue = {}
-	_last_manual_save_result = {}
-	_end_turn_commit_in_progress = false
-	_validation_end_turn_request_count = 0
-	_validation_end_turn_cancel_count = 0
-	_validation_end_turn_confirm_count = 0
-	_validation_end_turn_commit_count = 0
-	_validation_end_turn_rules_call_count = 0
-	_validation_end_turn_autosave_call_count = 0
-	_validation_end_turn_autosave_failure_count = 0
-	_validation_end_turn_resolution_attempt_count = 0
-	_validation_last_end_turn_resolution_route = {}
-	_validation_manual_save_attempt_count = 0
-	_validation_manual_save_success_count = 0
-	_validation_manual_save_failure_count = 0
-	_validation_manual_save_route_attempt_count = 0
-	return validation_end_turn_confirmation_snapshot()
 
 func validation_end_turn_confirmation_snapshot(prepared_warning: Dictionary = {}) -> Dictionary:
 	var current_warning := prepared_warning
@@ -11668,34 +11460,6 @@ func validation_cast_overworld_spell(spell_id: String) -> Dictionary:
 		"mana_after": mana_after,
 		"scenario_status": _session.scenario_status,
 		"message": _last_message,
-		"action_feedback": _validation_action_feedback(),
-		"post_action_recap": _last_action_recap.duplicate(true),
-	}
-
-func validation_perform_artifact_action(action_id: String) -> Dictionary:
-	var action_ids := []
-	for action in _cached_artifact_actions():
-		if not (action is Dictionary):
-			continue
-		action_ids.append(String(action.get("id", "")))
-	if action_id not in action_ids:
-		return {
-			"ok": false,
-			"action_id": action_id,
-			"artifact_action_ids": action_ids,
-			"message": "The requested artifact action is not available on the live overworld shell.",
-		}
-	var before := JSON.stringify(_validation_commander_state().get("artifacts", {}))
-	_on_artifact_action_pressed(action_id)
-	var after := JSON.stringify(_validation_commander_state().get("artifacts", {}))
-	return {
-		"ok": before != after,
-		"action_id": action_id,
-		"artifact_action_ids": action_ids,
-		"state_changed": before != after,
-		"message": _last_message,
-		"artifact_text": OverworldRules.describe_artifacts(_session),
-		"artifact_actions": _validation_artifact_action_payloads(),
 		"action_feedback": _validation_action_feedback(),
 		"post_action_recap": _last_action_recap.duplicate(true),
 	}

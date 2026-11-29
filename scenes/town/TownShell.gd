@@ -1868,12 +1868,6 @@ func _sync_management_tab_tooltip() -> void:
 		_management_tabs.tooltip_text,
 	])
 
-func _town_focusable_controls(surfaces: Array) -> Array:
-	var controls := []
-	for surface in surfaces:
-		_collect_town_focusable_controls(surface, controls)
-	return controls
-
 func _collect_town_focusable_controls(node: Node, controls: Array) -> void:
 	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():
 		return
@@ -3712,22 +3706,6 @@ func validation_direct_action_controls_snapshot() -> Dictionary:
 		"dialog_title": "Construction" if _construction_screen_is_open() else _town_catalog_title_label.text,
 	}
 
-func validation_activate_direct_action(mode: String) -> Dictionary:
-	if _town_catalog_is_open():
-		_close_town_catalog(false)
-	match mode:
-		"build":
-			_build_action_button.emit_signal("pressed")
-		"muster":
-			_muster_action_button.emit_signal("pressed")
-		"spells":
-			_spells_action_button.emit_signal("pressed")
-		"trade":
-			_trade_action_button.emit_signal("pressed")
-		"log":
-			_log_action_button.emit_signal("pressed")
-	return validation_direct_action_controls_snapshot()
-
 func validation_activate_main_building_hotspot() -> Dictionary:
 	if _town_catalog_is_open():
 		_close_town_catalog(false)
@@ -3805,10 +3783,6 @@ func validation_open_town_catalog(mode: String) -> Dictionary:
 func validation_open_market_popout() -> Dictionary:
 	_open_market_popout()
 	return validation_building_information_snapshot()
-
-func validation_close_town_catalog() -> Dictionary:
-	_close_town_catalog()
-	return validation_town_catalog_snapshot()
 
 func validation_town_catalog_snapshot() -> Dictionary:
 	var focus_owner := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
@@ -3979,32 +3953,6 @@ func validation_confirm_build_plan() -> Dictionary:
 		"snapshot": validation_snapshot(),
 	}
 
-func validation_toggle_narrow_town_orders() -> Dictionary:
-	_on_town_orders_toggle_pressed()
-	return {
-		"ok": _narrow_layout_active,
-		"narrow_layout_active": _narrow_layout_active,
-		"narrow_orders_open": _narrow_orders_open,
-		"sidebar_visible": _sidebar_shell_panel.visible,
-		"stage_visible": _stage_column.visible,
-		"toggle_text": _town_orders_toggle_button.text,
-	}
-
-func validation_resource_ledger_snapshot() -> Dictionary:
-	return {
-		"resources": _duplicate_dictionary(_session.overworld.get("resources", {})),
-		"live_stockpile_resource_ids": OverworldRules.LIVE_STOCKPILE_RESOURCE_KEYS.duplicate(),
-		"resources_text": OverworldRules.describe_resources(_session),
-		"resources_visible_text": _resource_label.text,
-		"resources_tooltip_text": _resource_label.tooltip_text,
-		"resources_full_ledger_text": OverworldRules.describe_resource_stockpile(_session.overworld.get("resources", {}), true),
-		"resource_stockpile_menu": _resource_label.validation_snapshot(),
-		"rendered_economy_readability_surface": _last_economy_readability_surface.duplicate(true),
-		"rendered_build_actions": _duplicate_action_array(_last_rendered_build_actions),
-		"rendered_recruit_actions": _duplicate_action_array(_last_rendered_recruit_actions),
-		"economy_readability_surface": _economy_readability_surface(),
-	}
-
 func validation_unit_art_summary() -> Dictionary:
 	var action_entries := []
 	var loaded_count := 0
@@ -4035,61 +3983,6 @@ func validation_unit_art_summary() -> Dictionary:
 func validation_force_refresh() -> Dictionary:
 	_refresh()
 	return validation_town_entity_cache_snapshot()
-
-func validation_force_minimal_refresh() -> Dictionary:
-	_refresh(true)
-	return validation_town_entity_cache_snapshot()
-
-func validation_reset_town_management_tab_navigation_state() -> Dictionary:
-	_validation_management_tab_change_sequence = 0
-	_validation_management_tab_change_count = 0
-	_validation_management_tab_focus_handoff_count = 0
-	_validation_management_tab_boundary_retain_count = 0
-	_last_management_tab_change_result = {}
-	_last_management_tab_index = _management_tabs.current_tab
-	return validation_town_management_tab_navigation_snapshot()
-
-func validation_town_management_tab_navigation_snapshot() -> Dictionary:
-	var tab_bar := _management_tabs.get_tab_bar()
-	var viewport := get_viewport()
-	var focus_owner := viewport.gui_get_focus_owner() if viewport != null else null
-	var tab_surfaces := _town_keyboard_focus_surfaces()
-	var active_controls := _town_focusable_controls(tab_surfaces)
-	var enabled_commands := []
-	for control in active_controls:
-		if not (control is Control):
-			continue
-		enabled_commands.append(_town_focus_control_snapshot(control))
-	var first_enabled_command: Dictionary = enabled_commands[0].duplicate(true) if not enabled_commands.is_empty() else {}
-	return {
-		"active_tab": _management_tabs.current_tab,
-		"tab_count": _management_tabs.get_tab_count(),
-		"tab_titles": _management_tab_titles(),
-		"tab_bar_name": String(tab_bar.name) if tab_bar != null else "",
-		"tab_bar_focus_mode": tab_bar.focus_mode if tab_bar != null else Control.FOCUS_NONE,
-		"tab_bar_boundary_policy": "retain",
-		"tab_bar_has_focus": focus_owner == tab_bar,
-		"tab_bar_focus_owner": String(focus_owner.name) if focus_owner == tab_bar else "",
-		"focus_owner": String(focus_owner.name) if focus_owner != null else "",
-		"focus_owner_in_active_tab": _control_is_in_town_focus_surfaces(focus_owner, tab_surfaces),
-		"active_tab_enabled_commands": enabled_commands,
-		"first_enabled_command": first_enabled_command,
-		"change_sequence": _validation_management_tab_change_sequence,
-		"change_count": _validation_management_tab_change_count,
-		"focus_handoff_count": _validation_management_tab_focus_handoff_count,
-		"boundary_retain_count": _validation_management_tab_boundary_retain_count,
-		"last_change_result": _last_management_tab_change_result.duplicate(true),
-		"narrow_layout_active": _narrow_layout_active,
-		"narrow_orders_open": _narrow_orders_open,
-	}
-
-func _town_focus_control_snapshot(control: Control) -> Dictionary:
-	return {
-		"node_name": String(control.name),
-		"text": String(control.text) if control is BaseButton else "",
-		"disabled": bool(control.disabled) if control is BaseButton else false,
-		"focus_mode": control.focus_mode,
-	}
 
 func validation_town_entity_cache_snapshot() -> Dictionary:
 	var town := TownRules.get_active_town(_session)

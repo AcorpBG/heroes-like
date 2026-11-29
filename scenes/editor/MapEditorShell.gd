@@ -2221,76 +2221,6 @@ func _apply_editor_option_surface(picker: OptionButton) -> void:
 	var font_size := picker.get_theme_font_size("font_size")
 	FrontierVisualKit.apply_option_button(picker, "secondary", minimum.x, minimum.y, font_size)
 
-func validation_request_dirty_transition(action: String, target_package_id: String = "") -> Dictionary:
-	match action:
-		DIRTY_TRANSITION_MENU:
-			return _request_dirty_transition(action, "", "", "validation_menu", _menu_button)
-		DIRTY_TRANSITION_PACKAGE:
-			var package_id := target_package_id.strip_edges()
-			if package_id == "":
-				package_id = _selected_map_package_id
-			return _request_dirty_transition(
-				action,
-				package_id,
-				_map_package_label_for_id(package_id),
-				"validation_package",
-				_load_map_button
-			)
-		DIRTY_TRANSITION_QUIT:
-			return request_safe_close_guard("window_close")
-	return {
-		"ok": false,
-		"handled": false,
-		"pending": false,
-		"reason": "invalid_action",
-		"action": action,
-		"message": "Unknown editor transition.",
-		"route_attempt_delta": 0,
-		"load_attempt_delta": 0,
-	}
-
-func validation_cancel_dirty_transition() -> Dictionary:
-	return _on_dirty_transition_canceled()
-
-func validation_confirm_dirty_transition() -> Dictionary:
-	return _on_dirty_transition_confirmed()
-
-func validation_set_dirty_transition_routing_enabled(enabled: bool) -> void:
-	_validation_dirty_transition_routing_enabled = enabled
-
-func validation_select_map_package_id(package_id: String) -> Dictionary:
-	if not _select_map_package_picker_by_id(package_id):
-		return {
-			"ok": false,
-			"selected_map_package_id": _selected_map_package_id,
-			"reason": "package_not_indexed",
-			"message": "Map package is not available in the editor picker.",
-		}
-	_selected_map_package_id = package_id
-	_last_message = "Selected map package %s. Press Load Map to open it." % _map_package_label_for_id(package_id)
-	_refresh_state()
-	return {
-		"ok": true,
-		"selected_map_package_id": _selected_map_package_id,
-		"package_label": _map_package_label_for_id(package_id),
-		"message": _last_message,
-	}
-
-func validation_reset_dirty_transition_state() -> void:
-	_dirty_transition_dialog.hide()
-	_pending_dirty_transition = {}
-	_dirty_transition_return_focus = null
-	_safe_close_guard_authorized = false
-	_safe_close_guard_authorized_source = ""
-	_validation_dirty_transition_request_count = 0
-	_validation_dirty_transition_cancel_count = 0
-	_validation_dirty_transition_confirm_count = 0
-	_validation_dirty_transition_duplicate_request_count = 0
-	_validation_dirty_transition_menu_route_count = 0
-	_validation_dirty_transition_package_action_count = 0
-	_validation_dirty_transition_quit_attempt_count = 0
-	_last_dirty_transition_result = {}
-
 func validation_dirty_transition_snapshot() -> Dictionary:
 	var pending := _pending_dirty_transition.duplicate(true)
 	var cancel_button := _dirty_transition_dialog.get_cancel_button()
@@ -2503,23 +2433,6 @@ func validation_load_maps_folder_package(package_id: String) -> Dictionary:
 	snapshot["ok"] = loaded
 	return snapshot
 
-func validation_load_package_from_directory(package_dir: String, package_stem: String) -> Dictionary:
-	var index := ScenarioSelectRulesScript.maps_folder_package_index({
-		"package_dir": package_dir,
-		"include_non_launchable_generated_packages": true,
-		"consumer": "map_editor",
-	})
-	var entry := {}
-	for entry_value in index.get("entries", []):
-		if entry_value is Dictionary and String(entry_value.get("package_stem", "")) == package_stem:
-			entry = entry_value
-			break
-	var loaded := not entry.is_empty() and _load_maps_folder_package_entry_working_copy(entry)
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = loaded
-	snapshot["package_index"] = index
-	return snapshot
-
 func validation_select_tile(x: int, y: int) -> Dictionary:
 	var tile := Vector2i(x, y)
 	if not _tile_in_bounds(tile):
@@ -2529,125 +2442,6 @@ func validation_select_tile(x: int, y: int) -> Dictionary:
 	_refresh_state()
 	var snapshot := validation_snapshot()
 	snapshot["ok"] = true
-	return snapshot
-
-func validation_set_tool(tool: String) -> Dictionary:
-	_select_tool(tool)
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = true
-	return snapshot
-
-func validation_select_terrain(terrain_id: String) -> Dictionary:
-	if _select_terrain_by_id(terrain_id):
-		var terrain_tool := _tool if _tool in [TOOL_TERRAIN_LINE, TOOL_TERRAIN_RECTANGLE] else TOOL_TERRAIN
-		_select_tool(terrain_tool)
-		var snapshot := validation_snapshot()
-		snapshot["ok"] = true
-		return snapshot
-	return {"ok": false, "message": "Terrain id is not in the editor base terrain options."}
-
-func validation_paint_terrain(x: int, y: int, terrain_id: String) -> Dictionary:
-	if not _terrain_id_in_grammar(terrain_id):
-		var invalid_snapshot := validation_snapshot()
-		invalid_snapshot["ok"] = false
-		invalid_snapshot["message"] = "Terrain id %s is not in the authored terrain grammar." % terrain_id
-		return invalid_snapshot
-	_selected_tile = Vector2i(x, y)
-	var previous_terrain := _terrain_at(_selected_tile)
-	_select_terrain_by_id(terrain_id)
-	_tool = TOOL_TERRAIN
-	var changed := _paint_terrain(_selected_tile, terrain_id)
-	_refresh_state()
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = changed
-	snapshot["painted_tile"] = {"x": _selected_tile.x, "y": _selected_tile.y}
-	snapshot["paint_previous_terrain_id"] = previous_terrain
-	snapshot["paint_new_terrain_id"] = terrain_id
-	snapshot["paint_changed"] = previous_terrain != terrain_id and changed
-	snapshot["terrain_paint_order"] = _terrain_paint_order
-	snapshot["terrain_placement"] = _last_terrain_placement_result
-	snapshot["owner_changed_count"] = int(_last_terrain_placement_result.get("owner_changed_count", 0))
-	snapshot["changed_tiles"] = _last_terrain_placement_result.get("changed_tiles", [])
-	snapshot["owner_changed_tiles"] = _last_terrain_placement_result.get("owner_changed_tiles", [])
-	snapshot["final_normalization"] = _last_terrain_placement_result.get("final_normalization", {})
-	snapshot["editor_restamp"] = _editor_restamp_payload_for_tile(_selected_tile)
-	return snapshot
-
-func validation_toggle_road(x: int, y: int) -> Dictionary:
-	_selected_tile = Vector2i(x, y)
-	_tool = TOOL_ROAD
-	var changed := _toggle_road(_selected_tile)
-	_refresh_state()
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = changed
-	return snapshot
-
-func validation_set_hero_start(x: int, y: int) -> Dictionary:
-	_selected_tile = Vector2i(x, y)
-	_tool = TOOL_HERO_START
-	var changed := _set_hero_start(_selected_tile)
-	_refresh_state()
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = changed
-	snapshot["hero_position"] = {"x": OverworldRules.hero_position(_session).x, "y": OverworldRules.hero_position(_session).y}
-	return snapshot
-
-func validation_edit_object_property(x: int, y: int, family: String, property_name: String, value: Variant) -> Dictionary:
-	var tile := Vector2i(x, y)
-	if not _tile_in_bounds(tile):
-		return {"ok": false, "message": "Tile outside map."}
-	_selected_tile = tile
-	var selected := _select_property_object_at_tile(family)
-	if not selected:
-		var missing_snapshot := validation_snapshot()
-		missing_snapshot["ok"] = false
-		missing_snapshot["message"] = "No editable %s object at %d,%d." % [family, x, y]
-		return missing_snapshot
-	var before_detail := _object_detail_by_key(String(_selected_property_object_key))
-	var previous_value = before_detail.get(property_name, null)
-	var result := _apply_object_property_value(property_name, value)
-	if bool(result.get("ok", false)):
-		_dirty = _dirty or bool(result.get("changed", false))
-		var after_detail := _object_detail_by_key(String(_selected_property_object_key))
-		_set_object_authoring_recap(
-			"edit_property",
-			bool(result.get("changed", false)),
-			before_detail,
-			after_detail,
-			tile,
-			tile,
-			{},
-			property_name,
-			previous_value,
-			after_detail.get(property_name, null)
-		)
-	else:
-		_last_message = String(result.get("message", ""))
-	_refresh_state()
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = bool(result.get("ok", false))
-	snapshot["changed"] = bool(result.get("changed", false))
-	snapshot["message"] = _last_message
-	snapshot["authoring_recap"] = _last_object_authoring_recap
-	return snapshot
-
-func validation_restore_selected_tile(x: int = -999, y: int = -999) -> Dictionary:
-	if x != -999 and y != -999:
-		var tile := Vector2i(x, y)
-		if not _tile_in_bounds(tile):
-			return {"ok": false, "message": "Tile outside map."}
-		_selected_tile = tile
-	var result := _restore_selected_tile_from_authored()
-	if bool(result.get("ok", false)):
-		_dirty = _dirty or bool(result.get("changed", false))
-	_last_message = String(result.get("message", ""))
-	_refresh_state()
-	var snapshot := validation_snapshot()
-	snapshot["ok"] = bool(result.get("ok", false))
-	snapshot["changed"] = bool(result.get("changed", false))
-	snapshot["message"] = String(result.get("message", ""))
-	snapshot["restore_result"] = result
-	snapshot["tile_inspection"] = _tile_inspection_payload(_selected_tile)
 	return snapshot
 
 func validation_tile_presentation(x: int, y: int) -> Dictionary:
@@ -2662,27 +2456,6 @@ func _editor_restamp_payload_for_tile(tile: Vector2i) -> Dictionary:
 	if _map_view == null or not _map_view.has_method("validation_editor_restamp_payload"):
 		return {}
 	return _map_view.call("validation_editor_restamp_payload", tile)
-
-func validation_launch_working_copy() -> Dictionary:
-	if _session == null:
-		return {"ok": false, "message": "No editor working copy is loaded."}
-	var scenario_id := String(_session.scenario_id)
-	var launch_readiness_gate := _editor_play_readiness_gate_payload()
-	var launch_handoff := _editor_play_handoff_payload()
-	_on_play_working_copy_pressed()
-	return {
-		"ok": SessionState.ensure_active_session().scenario_id == scenario_id,
-		"scenario_id": scenario_id,
-		"active_scenario_id": SessionState.ensure_active_session().scenario_id,
-		"editor_working_copy": bool(SessionState.ensure_active_session().flags.get("editor_working_copy", false)),
-		"editor_snapshot_available": SessionState.has_editor_working_copy_session(),
-		"return_model": String(SessionState.ensure_active_session().flags.get("editor_return_model", "")),
-		"launch_readiness_gate": launch_readiness_gate,
-		"launch_handoff": launch_handoff,
-	}
-
-func validation_save_copy(target_dir: String = "", target_stem: String = "") -> Dictionary:
-	return _save_package_working_copy(target_dir, target_stem)
 
 func _tile_inspection_payload(tile: Vector2i) -> Dictionary:
 	return HumanEngine.native_writing(&"MapEditorShell._tile_inspection_payload", [self, tile])

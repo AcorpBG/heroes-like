@@ -80,17 +80,6 @@ func validation_snapshot() -> Dictionary:
 		"fits_viewport": panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 and panel_rect.end.x <= viewport_rect.end.x and panel_rect.end.y <= viewport_rect.end.y,
 	}
 
-func validation_begin_capture(action: StringName) -> bool:
-	if not _binding_buttons.has(action):
-		return false
-	_begin_capture(action)
-	return true
-
-func validation_capture_key(keycode: int) -> Dictionary:
-	if _waiting_action == StringName():
-		return {"ok": false, "reason": "not_waiting"}
-	return _apply_captured_key(keycode)
-
 func validation_reset() -> void:
 	_on_reset_bindings_pressed()
 

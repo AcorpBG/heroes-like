@@ -25,9 +25,19 @@ Plan id: `content-authored-scenarios-obsolete-20261005` in `PLAN.md` (paused unt
 - Do not add, extend, fix, retune, rebalance, re-art or re-validate authored scenarios or campaigns, and do not run `tools/author_*.py`. Do not select them as a slice.
 - The tests and `tests/validate_repo.py` checks about authored scenarios and campaigns were deleted on 2026-10-10 (owner decision; see "Deleted checks" below). Do not restore them; the rework writes new ones on its own content.
 - Leave the scenario and campaign data as it is. Since 2026-10-08 the archive hides the roster through its `domain_status` fields; do not make it playable again before the rework.
-- Many system tests load an authored scenario only as a harness (about 350 test files, most of them `river-pass` or `ninefold-confluence`). Since 2026-10-10 they are quarantined: do not run them, repair them or use them to verify work. Verify with generated-map tests and `python tools/core_suite.py` (AGENTS.md "Validation budget"). When the rework replaces the authored content, a covered system that still needs a test gets one on a generated map.
+- Many system tests loaded an authored scenario only as a harness, most of them `river-pass` or `ninefold-confluence`. They were quarantined on 2026-10-10 and deleted on 2026-11-29 (owner decision; see "Deleted harness tests" below). Verify with generated-map tests and `python tools/core_suite.py` (AGENTS.md "Validation budget"). When the rework replaces the authored content, a covered system that still needs a test gets one on a generated map.
 - New work that needs a map uses a generated map.
 - Open items about authored content are dropped, including the six twin-command scenarios that lost their starting Wayfarers Hall (`content-validator-findings-20261004`). Those six findings are the only errors `tests/validate_repo.py` reported when this hold started.
+
+## Deleted harness tests
+
+Owner decision, 2026-11-29 (code review finding 2): the quarantined tests were deleted instead of being left unrun.
+
+- 205 tests that name an archived scenario or campaign and load it (179 GDScript tests with their `.tscn` runners, 30 Python tests; `river-pass` in 133, `ninefold-confluence` in 46), and 22 tests that work only through one of them: 15 town icon reports that extend `town_embercourt_production_dwelling_icon_report.gd` and 7 Python tests that import one or read its source. 619 files, about 77,800 lines.
+- Their 34 entries in `tests/full_play_validation_suite.py`.
+- 131 functions in the game's screens and autoloads that only those tests called (120 of them `validation_*` hooks), about 1,760 lines.
+- Kept: `tests/battle_readability_regression.py`, which loads `river-pass` and is imported by `tools/rmg_guard_space_audit.py`. It stays unrun like the quarantined tests were.
+- Not touched: the 199 other test files, the fixtures, and `tests/validate_repo.py`'s check that the archived rosters are intact.
 
 ## Deleted checks
 

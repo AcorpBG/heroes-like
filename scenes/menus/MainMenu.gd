@@ -1838,9 +1838,6 @@ func _on_quit_pressed() -> Dictionary:
 			_refresh_summary()
 	return result
 
-func validation_request_safe_quit() -> Dictionary:
-	return _on_quit_pressed()
-
 func _sync_campaign_storage_state() -> Dictionary:
 	_campaign_storage_blocked = CampaignProgression.is_storage_blocked()
 	_campaign_storage_state = CampaignProgression.storage_state()
@@ -4540,139 +4537,6 @@ func validation_snapshot() -> Dictionary:
 	}
 
 
-func validation_stage_dock_surface_summary() -> Dictionary:
-	var style := _stage_dock_panel.get_theme_stylebox("panel")
-	var texture_path := ""
-	var texture_size := Vector2.ZERO
-	var texture_margins := Vector4.ZERO
-	var content_margins := Vector4.ZERO
-	var modulate := Color.WHITE
-	if style is StyleBoxTexture:
-		var texture_style := style as StyleBoxTexture
-		if texture_style.texture != null:
-			texture_path = texture_style.texture.resource_path
-			texture_size = Vector2(texture_style.texture.get_width(), texture_style.texture.get_height())
-		texture_margins = Vector4(
-			texture_style.texture_margin_left,
-			texture_style.texture_margin_top,
-			texture_style.texture_margin_right,
-			texture_style.texture_margin_bottom
-		)
-		content_margins = Vector4(
-			texture_style.content_margin_left,
-			texture_style.content_margin_top,
-			texture_style.content_margin_right,
-			texture_style.content_margin_bottom
-		)
-		modulate = texture_style.modulate_color
-	var high_contrast_fallback := _stage_dock_surface_style(STAGE_DOCK_CARTOGRAPHY_PATH, true)
-	var missing_asset_fallback := _stage_dock_surface_style("res://art/ui/runtime/main_menu/missing_stage_dock_cartography.png", false)
-	return {
-		"asset_path": STAGE_DOCK_CARTOGRAPHY_PATH,
-		"asset_exists": ResourceLoader.exists(STAGE_DOCK_CARTOGRAPHY_PATH),
-		"style_class": style.get_class() if style != null else "",
-		"texture_path": texture_path,
-		"texture_size": texture_size,
-		"texture_margins": texture_margins,
-		"content_margins": content_margins,
-		"modulate": modulate,
-		"dock_rect": _stage_dock_panel.get_global_rect(),
-		"dock_anchors": Rect2(
-			Vector2(_stage_dock_panel.anchor_left, _stage_dock_panel.anchor_top),
-			Vector2(
-				_stage_dock_panel.anchor_right - _stage_dock_panel.anchor_left,
-				_stage_dock_panel.anchor_bottom - _stage_dock_panel.anchor_top
-			)
-		),
-		"dock_combined_minimum_size": _stage_dock_panel.get_combined_minimum_size(),
-		"dock_visible": _stage_dock_panel.visible,
-		"current_tab": _menu_tabs.current_tab,
-		"save_empty_state": _save_browser_is_empty(),
-		"save_empty_panel_visible": _save_empty_panel.visible,
-		"save_split_visible": _save_split.visible,
-		"high_contrast": FrontierVisualKit.high_contrast_enabled(),
-		"rendering_mode": "authored_cartography_surface" if style is StyleBoxTexture else "smoke_fallback",
-		"high_contrast_fallback_class": high_contrast_fallback.get_class(),
-		"missing_asset_fallback_class": missing_asset_fallback.get_class(),
-		"fallbacks_texture_free": not (high_contrast_fallback is StyleBoxTexture) and not (missing_asset_fallback is StyleBoxTexture),
-	}
-
-func validation_main_menu_pocket_surface_summary() -> Dictionary:
-	var logo_style := _logo_pocket_panel.get_theme_stylebox("panel")
-	var footer_style := _footer_pocket_panel.get_theme_stylebox("panel")
-	var logo_texture_path := ""
-	var footer_texture_path := ""
-	var logo_texture_margins := Vector4.ZERO
-	var footer_texture_margins := Vector4.ZERO
-	var logo_modulate := Color.WHITE
-	var footer_modulate := Color.WHITE
-	if logo_style is StyleBoxTexture:
-		var logo_texture_style := logo_style as StyleBoxTexture
-		if logo_texture_style.texture != null:
-			logo_texture_path = logo_texture_style.texture.resource_path
-		logo_texture_margins = Vector4(
-			logo_texture_style.texture_margin_left,
-			logo_texture_style.texture_margin_top,
-			logo_texture_style.texture_margin_right,
-			logo_texture_style.texture_margin_bottom
-		)
-		logo_modulate = logo_texture_style.modulate_color
-	if footer_style is StyleBoxTexture:
-		var footer_texture_style := footer_style as StyleBoxTexture
-		if footer_texture_style.texture != null:
-			footer_texture_path = footer_texture_style.texture.resource_path
-		footer_texture_margins = Vector4(
-			footer_texture_style.texture_margin_left,
-			footer_texture_style.texture_margin_top,
-			footer_texture_style.texture_margin_right,
-			footer_texture_style.texture_margin_bottom
-		)
-		footer_modulate = footer_texture_style.modulate_color
-	var high_contrast_fallback := _main_menu_pocket_surface_style(STAGE_DOCK_CARTOGRAPHY_PATH, true)
-	var missing_asset_fallback := _main_menu_pocket_surface_style("res://art/ui/runtime/main_menu/missing_pocket_cartography.png", false)
-	return {
-		"model": MAIN_MENU_POCKET_FRAME_MODEL,
-		"asset_path": STAGE_DOCK_CARTOGRAPHY_PATH,
-		"asset_exists": ResourceLoader.exists(STAGE_DOCK_CARTOGRAPHY_PATH),
-		"logo_style_class": logo_style.get_class() if logo_style != null else "",
-		"footer_style_class": footer_style.get_class() if footer_style != null else "",
-		"logo_texture_path": logo_texture_path,
-		"footer_texture_path": footer_texture_path,
-		"logo_texture_margins": logo_texture_margins,
-		"footer_texture_margins": footer_texture_margins,
-		"logo_modulate": logo_modulate,
-		"footer_modulate": footer_modulate,
-		"logo_rect": _logo_pocket_panel.get_global_rect(),
-		"footer_rect": _footer_pocket_panel.get_global_rect(),
-		"logo_anchors": Rect2(
-			Vector2(_logo_pocket_panel.anchor_left, _logo_pocket_panel.anchor_top),
-			Vector2(
-				_logo_pocket_panel.anchor_right - _logo_pocket_panel.anchor_left,
-				_logo_pocket_panel.anchor_bottom - _logo_pocket_panel.anchor_top
-			)
-		),
-		"footer_anchors": Rect2(
-			Vector2(_footer_pocket_panel.anchor_left, _footer_pocket_panel.anchor_top),
-			Vector2(
-				_footer_pocket_panel.anchor_right - _footer_pocket_panel.anchor_left,
-				_footer_pocket_panel.anchor_bottom - _footer_pocket_panel.anchor_top
-			)
-		),
-		"logo_visible": _logo_pocket_panel.is_visible_in_tree(),
-		"footer_visible": _footer_pocket_panel.is_visible_in_tree(),
-		"title_text": _title_label.text,
-		"summary_visible": _summary_label.is_visible_in_tree(),
-		"summary_text": _summary_label.text,
-		"summary_rect": _summary_label.get_global_rect(),
-		"active_expedition_text": _active_expedition_label.text,
-		"active_expedition_tooltip": _active_expedition_label.tooltip_text,
-		"high_contrast": FrontierVisualKit.high_contrast_enabled(),
-		"rendering_mode": "borderless_scenery_overlay" if logo_style is StyleBoxEmpty and footer_style is StyleBoxEmpty else "high_contrast_fallback",
-		"high_contrast_fallback_class": high_contrast_fallback.get_class(),
-		"missing_asset_fallback_class": missing_asset_fallback.get_class(),
-		"fallbacks_texture_free": not (high_contrast_fallback is StyleBoxTexture) and not (missing_asset_fallback is StyleBoxTexture),
-	}
-
 func _editor_utility_frame_snapshot() -> Dictionary:
 	var normal_style := _open_editor_button.get_theme_stylebox("normal")
 	var normal_texture_path := ""
@@ -5079,28 +4943,16 @@ func validation_open_saves_stage() -> void:
 	_show_stage_dock()
 	_ensure_save_browser_loaded()
 
-func validation_refresh_save_browser() -> void:
-	_save_browser_loaded = true
-	_rebuild_save_browser()
-
 func validation_open_contextual_guide_stage() -> void:
 	_on_stage_help_pressed()
 
 func validation_select_help_topic(topic_id: String) -> void:
 	_select_help_topic(topic_id)
 
-func validation_return_from_contextual_guide() -> void:
-	if _menu_tabs.current_tab == TAB_GUIDE:
-		_on_stage_help_pressed()
-
 func validation_open_settings_stage() -> void:
 	_select_menu_tab(TAB_SETTINGS)
 	_show_stage_dock()
 	_refresh_settings_panel()
-
-func validation_export_support_bundle() -> Dictionary:
-	validation_open_settings_stage()
-	return _export_support_bundle(false)
 
 func validation_request_settings_restore_defaults() -> Dictionary:
 	validation_open_settings_stage()
@@ -5371,42 +5223,6 @@ func validation_start_generated_skirmish_staged_route_to_overworld() -> Dictiona
 	var result: Dictionary = await _start_generated_skirmish_staged(true)
 	return result
 
-func validation_select_resolution(resolution_id: String) -> bool:
-	if not _stage_dock_is_open() or _menu_tabs.current_tab != TAB_SETTINGS:
-		validation_open_settings_stage()
-	for index in range(_resolution_picker.get_item_count()):
-		if String(_resolution_picker.get_item_metadata(index)) != resolution_id:
-			continue
-		_resolution_picker.select(index)
-		_on_resolution_selected(index)
-		var snapshot: Dictionary = SettingsService.display_change_snapshot()
-		return (
-			bool(snapshot.get("pending", false))
-			and String(snapshot.get("resolution", "")) == resolution_id
-		) or (
-			not bool(snapshot.get("pending", false))
-			and SettingsService.presentation_resolution_id() == resolution_id
-		)
-	return false
-
-func validation_select_presentation_mode(mode_id: String) -> bool:
-	if not _stage_dock_is_open() or _menu_tabs.current_tab != TAB_SETTINGS:
-		validation_open_settings_stage()
-	for index in range(_presentation_mode_picker.get_item_count()):
-		if String(_presentation_mode_picker.get_item_metadata(index)) != mode_id:
-			continue
-		_presentation_mode_picker.select(index)
-		_on_presentation_mode_selected(index)
-		var snapshot: Dictionary = SettingsService.display_change_snapshot()
-		return (
-			bool(snapshot.get("pending", false))
-			and String(snapshot.get("mode", "")) == mode_id
-		) or (
-			not bool(snapshot.get("pending", false))
-			and SettingsService.presentation_mode_id() == mode_id
-		)
-	return false
-
 func validation_confirm_display_change() -> Dictionary:
 	_on_display_change_confirmed()
 	return {
@@ -5417,102 +5233,10 @@ func validation_confirm_display_change() -> Dictionary:
 		"status": _settings_restore_status,
 	}
 
-func validation_revert_display_change(reason: String = "validation_canceled") -> Dictionary:
-	var result := _revert_pending_display_change(reason, true)
-	return {
-		"result": result,
-		"pending": SettingsService.display_change_pending(),
-		"settings": SettingsService.ensure_settings().duplicate(true),
-		"snapshot": SettingsService.display_change_snapshot(),
-		"dialog_visible": _display_change_confirmation_dialog.visible,
-		"status": _settings_restore_status,
-	}
-
-func validation_select_render_quality(quality_id: String) -> bool:
-	validation_open_settings_stage()
-	for index in range(_render_quality_picker.get_item_count()):
-		if String(_render_quality_picker.get_item_metadata(index)) != quality_id:
-			continue
-		_render_quality_picker.select(index)
-		_on_render_quality_selected(index)
-		return SettingsService.render_quality_id() == quality_id
-	return false
-
-func validation_select_ui_scale(value: int) -> bool:
-	validation_open_settings_stage()
-	for index in range(_ui_scale_picker.get_item_count()):
-		if int(_ui_scale_picker.get_item_metadata(index)) != value:
-			continue
-		_ui_scale_picker.select(index)
-		_on_ui_scale_selected(index)
-		return SettingsService.ui_scale_percent() == value
-	return false
-
-func validation_select_battle_camera_shake(mode_id: String) -> bool:
-	validation_open_settings_stage()
-	for index in range(_battle_camera_shake_picker.get_item_count()):
-		if String(_battle_camera_shake_picker.get_item_metadata(index)) != mode_id:
-			continue
-		_battle_camera_shake_picker.select(index)
-		_on_battle_camera_shake_selected(index)
-		return SettingsService.battle_camera_shake_mode_id() == mode_id
-	return false
-
-func validation_set_high_contrast(enabled: bool) -> bool:
-	validation_open_settings_stage()
-	_high_contrast_toggle.set_pressed_no_signal(enabled)
-	_on_high_contrast_toggled(enabled)
-	return SettingsService.high_contrast_ui_enabled() == enabled
-
-func validation_set_reduced_flashes(enabled: bool) -> bool:
-	validation_open_settings_stage()
-	_reduce_flashes_toggle.set_pressed_no_signal(enabled)
-	_on_reduce_flashes_toggled(enabled)
-	return SettingsService.reduced_flashes_enabled() == enabled
-
-func validation_set_reduced_repetitive_sounds(enabled: bool) -> bool:
-	validation_open_settings_stage()
-	_reduce_repetitive_sounds_toggle.set_pressed_no_signal(enabled)
-	_on_reduce_repetitive_sounds_toggled(enabled)
-	return SettingsService.reduced_repetitive_sounds_enabled() == enabled
-
 func _settings_control_visible(control: Control) -> bool:
 	if control == null or not control.is_visible_in_tree():
 		return false
 	return _settings_scroll.get_global_rect().grow(1.0).encloses(control.get_global_rect())
-
-func validation_select_color_cue_mode(mode_id: String) -> bool:
-	validation_open_settings_stage()
-	for index in range(_color_cue_picker.get_item_count()):
-		if String(_color_cue_picker.get_item_metadata(index)) != mode_id:
-			continue
-		_color_cue_picker.select(index)
-		_on_color_cue_selected(index)
-		return SettingsService.color_cue_mode_id() == mode_id
-	return false
-
-func validation_select_keyboard_navigation_layout(layout_id: String) -> bool:
-	validation_open_settings_stage()
-	for index in range(_keyboard_navigation_layout_picker.get_item_count()):
-		if String(_keyboard_navigation_layout_picker.get_item_metadata(index)) != layout_id:
-			continue
-		_keyboard_navigation_layout_picker.select(index)
-		_on_keyboard_navigation_layout_selected(index)
-		return SettingsService.keyboard_navigation_layout_id() == layout_id
-	return false
-
-func validation_open_hero_keybindings_dialog() -> Dictionary:
-	_hero_keybindings_dialog.open_dialog(_settings_column_control(_customize_movement_keys_button))
-	return _hero_keybindings_dialog.validation_snapshot()
-
-func validation_begin_hero_key_capture(action: StringName) -> bool:
-	return _hero_keybindings_dialog.validation_begin_capture(action)
-
-func validation_capture_hero_key(keycode: int) -> Dictionary:
-	return _hero_keybindings_dialog.validation_capture_key(keycode)
-
-func validation_reset_hero_keybindings() -> void:
-	_hero_keybindings_dialog.validation_reset()
 
 func validation_select_save_summary(slot_type: String, slot_id: String) -> bool:
 	validation_open_saves_stage()
@@ -5524,44 +5248,6 @@ func validation_select_save_summary(slot_type: String, slot_id: String) -> bool:
 		_on_save_selected(index)
 		return true
 	return false
-
-func validation_request_selected_save_delete() -> Dictionary:
-	_on_delete_selected_save_pressed()
-	var result := {
-		"pending_identity": _pending_save_delete_identity.duplicate(true),
-		"dialog_visible": _save_delete_dialog.visible,
-		"title": _save_delete_dialog.title,
-		"text": _save_delete_dialog.dialog_text,
-	}
-	result.merge(_destructive_confirmation_snapshot("save_delete", _save_delete_dialog), true)
-	return result
-
-func validation_confirm_selected_save_delete() -> Dictionary:
-	var selected_key_before := _selected_save_key
-	_on_save_delete_confirmed()
-	var result := {
-		"selected_key_before": selected_key_before,
-		"selected_key_after": _selected_save_key,
-		"pending_identity": _pending_save_delete_identity.duplicate(true),
-		"notice": _save_load_notice,
-	}
-	result.merge(_destructive_confirmation_snapshot("save_delete", _save_delete_dialog), true)
-	return result
-
-func validation_cancel_selected_save_delete() -> Dictionary:
-	var result := _on_save_delete_canceled()
-	result.merge(_destructive_confirmation_snapshot("save_delete", _save_delete_dialog), true)
-	return result
-
-func validation_set_selected_save_name(name: String) -> Dictionary:
-	_save_name_edit.text = name
-	_refresh_save_name_action()
-	_on_apply_save_name_pressed()
-	return {
-		"selected_key": _selected_save_key,
-		"notice": _save_load_notice,
-		"summary": _selected_summary().duplicate(true),
-	}
 
 func validation_resume_selected_save() -> Dictionary:
 	var summary := _selected_summary()

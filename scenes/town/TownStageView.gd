@@ -834,34 +834,6 @@ func validation_town_action_presentation_snapshot() -> Dictionary:
 		"vfx_draw": _town_action_last_draw.duplicate(true),
 	}
 
-func validation_town_building_complete_vfx_asset_summary() -> Dictionary:
-	_load_town_vfx_manifest()
-	var cues: Dictionary = _town_vfx_manifest.get("cues", {}) if _town_vfx_manifest.get("cues", {}) is Dictionary else {}
-	var cue_ids: Array = cues.keys()
-	cue_ids.sort()
-	var texture_paths: Array = []
-	var loaded_texture_paths: Array = []
-	var missing_texture_paths: Array = []
-	for cue_id_value in cue_ids:
-		var cue: Dictionary = cues.get(cue_id_value, {}) if cues.get(cue_id_value, {}) is Dictionary else {}
-		var texture_path := String(cue.get("texture_path", "")).strip_edges()
-		if texture_path == "" or texture_paths.has(texture_path):
-			continue
-		texture_paths.append(texture_path)
-		if _town_vfx_texture_for_path(texture_path) != null:
-			loaded_texture_paths.append(texture_path)
-		else:
-			missing_texture_paths.append(texture_path)
-	return {
-		"manifest_path": TOWN_VFX_MANIFEST_PATH,
-		"manifest_loaded": _town_vfx_manifest_loaded,
-		"schema_id": String(_town_vfx_manifest.get("schema_id", "")),
-		"mapped_cue_ids": cue_ids,
-		"texture_paths": texture_paths,
-		"loaded_texture_paths": loaded_texture_paths,
-		"missing_texture_paths": missing_texture_paths,
-	}
-
 func _town_scene_rect() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(maxf(0.0, size.x), maxf(0.0, size.y)))
 
@@ -2084,37 +2056,6 @@ func _cover_source_rect(texture_size: Vector2, destination_size: Vector2) -> Rec
 	source_size = Vector2(minf(source_size.x, texture_size.x), minf(source_size.y, texture_size.y))
 	var source_position := Vector2(maxf(0.0, (texture_size.x - source_size.x) * 0.5), maxf(0.0, (texture_size.y - source_size.y) * 0.5))
 	return Rect2(source_position, source_size)
-
-func validation_scenic_backdrop_summary() -> Dictionary:
-	var faction_id := _town_faction_id()
-	var texture := _scenic_backdrop_texture()
-	var scene_rect := _town_scene_rect()
-	var texture_size := texture.get_size() if texture != null else Vector2.ZERO
-	var source_rect := _cover_source_rect(texture_size, scene_rect.size) if texture != null else Rect2()
-	return {
-		"town_id": String(_town_template.get("id", _town.get("town_id", ""))),
-		"faction_id": faction_id,
-		"mapped_path": _resolved_scenic_backdrop_path,
-		"selection_scope": _resolved_scenic_backdrop_scope,
-		"development_stage": _resolved_development_scene_stage,
-		"development_model": DEVELOPMENT_SCENE_MODEL,
-		"texture_loaded": texture != null,
-		"texture_size": texture_size,
-		"destination_rect": scene_rect,
-		"source_rect": source_rect,
-		"source_within_texture": texture != null \
-			and source_rect.position.x >= 0.0 \
-			and source_rect.position.y >= 0.0 \
-			and source_rect.end.x <= texture_size.x \
-			and source_rect.end.y <= texture_size.y,
-		"destination_contained": scene_rect.position.x >= 0.0 \
-			and scene_rect.position.y >= 0.0 \
-			and scene_rect.end.x <= size.x \
-			and scene_rect.end.y <= size.y,
-		"rendering_mode": "cover_crop_scenic_backdrop" if texture != null else "procedural_geometry_fallback",
-		"procedural_fallback": texture == null,
-		"overlay_order": ["scenic_or_procedural_stage", "ambient_light_bloom", "status_plaques", "district_strip", "command_markers", "header"],
-	}
 
 func validation_scenic_overlay_summary() -> Dictionary:
 	var scene_rect := _town_scene_rect()

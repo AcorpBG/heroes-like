@@ -153,9 +153,6 @@ func canonical_town_id(id: String) -> String:
 func get_building(id: String) -> Dictionary:
 	return get_content_by_id(BUILDINGS_PATH, id)
 
-func get_building_art(building_id: String) -> Dictionary:
-	return get_content_by_id(BUILDING_ART_PATH, building_id)
-
 func get_resource_site(id: String) -> Dictionary:
 	return get_content_by_id(RESOURCE_SITES_PATH, id)
 
@@ -191,9 +188,6 @@ func get_artifact(id: String) -> Dictionary:
 
 func get_spell(id: String) -> Dictionary:
 	return get_content_by_id(SPELLS_PATH, id)
-
-func get_building_category_icon(category_id: String) -> Dictionary:
-	return get_content_by_id(BUILDING_CATEGORY_ICONS_PATH, category_id)
 
 func get_campaign(id: String) -> Dictionary:
 	return get_content_by_id(CAMPAIGNS_PATH, id)

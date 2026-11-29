@@ -224,12 +224,6 @@ func card_model() -> Dictionary:
 func amount() -> int:
 	return int(slider.value) if slider != null else 0
 
-func set_amount(count: int) -> bool:
-	if slider == null:
-		return false
-	slider.value = count
-	return int(slider.value) == count
-
 func press_recruit() -> bool:
 	var count := amount()
 	if count <= 0 or recruit_button == null or recruit_button.disabled:

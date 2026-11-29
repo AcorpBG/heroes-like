@@ -1257,22 +1257,6 @@ func validation_save_to_selected_slot() -> Dictionary:
 		"message": _last_action_message,
 	}
 
-func validation_request_save_outcome() -> Dictionary:
-	return _on_save_pressed(true)
-
-func validation_request_outcome_new_session_confirmation(action_id: String) -> Dictionary:
-	return _request_outcome_new_session_confirmation(action_id, _outcome_action_button(action_id))
-
-func validation_cancel_outcome_new_session_confirmation() -> Dictionary:
-	return _on_outcome_new_session_confirmation_canceled()
-
-func validation_confirm_outcome_new_session_confirmation() -> Dictionary:
-	return _on_outcome_new_session_confirmation_confirmed()
-
-func validation_set_outcome_new_session_routing_suppressed(suppressed: bool) -> bool:
-	_validation_outcome_new_session_routing_suppressed = suppressed
-	return _validation_outcome_new_session_routing_suppressed == suppressed
-
 func validation_outcome_new_session_confirmation_snapshot() -> Dictionary:
 	var pending := _pending_outcome_new_session_confirmation.duplicate(true)
 	var cancel_button := _new_session_confirmation_dialog.get_cancel_button()
@@ -1323,32 +1307,6 @@ func validation_outcome_new_session_confirmation_snapshot() -> Dictionary:
 		"routing_suppressed": _validation_outcome_new_session_routing_suppressed,
 		"last_result": _last_outcome_new_session_confirmation_result.duplicate(true),
 	}
-
-func validation_set_outcome_focus_action_execution_suppressed(suppressed: bool) -> bool:
-	_validation_outcome_focus_action_execution_suppressed = suppressed
-	return _validation_outcome_focus_action_execution_suppressed == suppressed
-
-func validation_reset_outcome_focus_state() -> Dictionary:
-	_validation_outcome_focus_accept_count = 0
-	_last_outcome_focus_accept_result = {}
-	return validation_outcome_focus_snapshot()
-
-func validation_refresh_outcome_focus() -> Dictionary:
-	_refresh()
-	return validation_outcome_focus_snapshot()
-
-func validation_reset_outcome_recap_tab_navigation_state() -> Dictionary:
-	_validation_outcome_recap_tab_resetting = true
-	_recap_tabs.current_tab = 0
-	_last_outcome_recap_tab_index = _recap_tabs.current_tab
-	_validation_outcome_recap_tab_resetting = false
-	_validation_outcome_recap_tab_change_sequence = 0
-	_validation_outcome_recap_tab_change_count = 0
-	_validation_outcome_recap_tab_focus_retention_count = 0
-	_validation_outcome_recap_tab_boundary_retain_count = 0
-	_last_outcome_recap_tab_change_result = {}
-	_sync_outcome_recap_tab_tooltip()
-	return validation_outcome_recap_tab_navigation_snapshot()
 
 func validation_outcome_recap_tab_navigation_snapshot() -> Dictionary:
 	var tab_bar := _recap_tabs.get_tab_bar()
@@ -1481,14 +1439,6 @@ func validation_active_play_return_snapshot() -> Dictionary:
 func _return_to_menu_focus_owner_name() -> String:
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	return String(focus_owner.name) if focus_owner != null else ""
-
-func validation_open_outcome_guide() -> void:
-	if not _guide_panel.visible:
-		_on_guide_pressed()
-
-func validation_close_outcome_guide() -> void:
-	if _guide_panel.visible:
-		_on_guide_pressed()
 
 func _result_status_label(status: String) -> String:
 	var normalized := status.replace("_", " ").strip_edges()

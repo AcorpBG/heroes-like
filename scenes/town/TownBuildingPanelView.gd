@@ -216,9 +216,6 @@ func _cost_view(cost: Dictionary, resources: Dictionary) -> Array:
 		view.append([String(resource_id), int(cost[resource_id]), short, int(resources.get(resource_id, 0)) if short else 0])
 	return view
 
-func validation_in_place_refresh_count() -> int:
-	return _validation_in_place_refresh_count
-
 func model() -> Dictionary:
 	return _model
 
@@ -1328,12 +1325,6 @@ func _market_snapshot() -> Dictionary:
 		"receive_tiles": receive_tiles,
 		"stock": stock,
 	}
-
-func validation_set_recruit_amount(unit_id: String, count: int) -> bool:
-	return _recruit_cards.has(unit_id) and _recruit_cards[unit_id].set_amount(count)
-
-func validation_press_recruit(unit_id: String) -> bool:
-	return _recruit_cards.has(unit_id) and _recruit_cards[unit_id].press_recruit()
 
 ## What a tavern card shows: the hero's level chip and starting army slots.
 func _hero_card_snapshot(hero_id: String, hire: Button) -> Dictionary:

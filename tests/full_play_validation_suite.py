@@ -15,36 +15,10 @@ from time import monotonic
 from full_play_runtime_profile import ROOT, OUTPUT
 
 SCENES = [
-    "resource_stockpile_icon_popover_runtime_report",
-    "overworld_end_turn_confirmation_runtime_report",
-    "battle_quick_resolve_runtime_report",
-    "battle_withdrawal_confirmation_runtime_report",
     "battle_deterministic_rng_state_report",
-    "overworld_gameplay_movement_input_ownership_regression",
-    "overworld_full_route_movement_regression",
-    "fog_of_war_homm_style_regression",
-    "save_transactional_commit_regression",
     "save_summary_deferred_payload_report",
-    "overworld_end_turn_autosave_failure_regression",
-    "application_safe_close_autosave_regression",
-    "campaign_replay_progress_preservation_regression",
-    "campaign_progression_semantic_storage_fail_closed_regression",
-    "scenario_outcome_new_session_confirmation_safe_cancel_regression",
-    "scenario_outcome_normal_entry_focus_regression",
-    "town_development_save_resume_report",
     "runtime_audio_cache_fallback_report",
-    "music_audio_runtime_report",
-    "overworld_ambient_audio_runtime_report",
     "settings_transactional_persistence_regression",
-    "active_play_save_written_cue_playback_report",
-    "active_play_load_resumed_cue_playback_report",
-    "town_screen_layout_and_dialog_controls_report",
-    "town_building_skyline_progression_report",
-    "army_stack_management_bar_runtime_report",
-    "town_army_transfer_completion_feedback_report",
-    "town_recruitment_ui_surface_report",
-    "town_recruitment_cue_playback_report",
-    "town_route_response_dispatch_feedback_report",
 ]
 RENDERED_SCENES = ["active_play_keyboard_focus_smoke", "custom_mouse_cursor_runtime_report"]
 # These reports observe an actual drawn frame, not a headless timing surrogate.
@@ -54,15 +28,7 @@ RMG_SCENES = [
     "random_map_generated_density_distribution_report",
     "overworld_map_object_sprite_asset_report",
     "overworld_decorative_sprite_asset_report",
-    "battle_quick_resolve_runtime_report",
     "battle_deterministic_rng_state_report",
-    "overworld_gameplay_movement_input_ownership_regression",
-    "overworld_full_route_movement_regression",
-    "overworld_controller_route_selection_regression",
-    "overworld_selected_route_context_actions_cache_regression",
-    "overworld_interactable_confirmation_optimization_regression",
-    "fog_of_war_homm_style_regression",
-    "save_transactional_commit_regression",
     "save_summary_deferred_payload_report",
 ]
 # These existing tests deliberately make the authoritative writer fail and
