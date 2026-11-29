@@ -65,6 +65,7 @@ None open.
 
 ## Recently completed
 
+- 2026-11-29 `content-row-per-line-json-20261129` (78f1ea17d): content/units.json, encounters.json and the two unit manifests are stored one record per line through the shared tools/content_json.py, which their seven writer tools now use. Data identical; a balance edit is a one-line diff.
 - 2026-11-29 `cleanup-dead-gdscript-functions-20261129` (8138b2c4a): Deleted 190 functions in scripts/ and scenes/ whose name occurs nowhere else in tracked code, scenes, content, tools, tests or skills (2,729 lines, about half of them validation hooks). Campaign files untouched.
 - 2026-11-29 `native-rmg-header-object-table-drift-20261120` (e77fd3306): Not a generator drift: native equals H3MapEd's raw generator output byte for byte on 24 of 24 captures. The header and definition table differences come from the editor's Save As; the game reads none of them.
 - 2026-11-29 `embercourt-low-tier-growth-20261128` (69817eb73): Embercourt's town week was thinnest. Replays: tier I +4, II +2, III +1 recruits 97% -> 114%; tier III +1 alone 97%; plus tier I +2 107% (410 games). Kept tier I +1, tier III +1: new bank 98%.
